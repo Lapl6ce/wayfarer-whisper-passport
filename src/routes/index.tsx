@@ -21,5 +21,5 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { state, loading, error } = useGame();
   if (!state) return <StatusPanel loading={loading} error={error} />;
-  return state.scene === "map" ? <MapView stamps={state.stamps} /> : <SceneView state={state} />;
+  return state.scene === "map" ? <MapView stamps={state.stamps} /> : <SceneView key={state.scene} state={state} />;
 }
