@@ -34,3 +34,4 @@ use the editor.
 - Never rename or add /state fields; types live in src/lib/cityquest.ts. Why: shared contract.
 - Polling uses a setTimeout chain scheduled after each request settles (no overlap); state shared via GameProvider in __root. Why: spec.
 - Without VITE_API_URL, src/lib/mock-state.ts drives the UI with mock-only controls. Why: preview without backend.
+- Landmark collectibles are frontend-only, stored in browser localStorage (src/lib/landmarks.ts). Why: no backend field for them; shared /state contract must not change.

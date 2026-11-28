@@ -41,6 +41,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/passport" className={navCls} activeProps={{ className: "bg-card shadow-paper" }}>
             Passport {state && state.stamps.length > 0 && <span className="text-primary">· {state.stamps.length}</span>}
           </Link>
+          <Link to="/collection" className={navCls} activeProps={{ className: "bg-card shadow-paper" }}>
+            Collectibles
+          </Link>
         </nav>
       </header>
       {error && (

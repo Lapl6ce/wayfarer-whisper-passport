@@ -1,6 +1,10 @@
 import { SCENE_INFO, SCENES, type SceneName } from "@/lib/cityquest";
 import { Stamp } from "./stamp";
 import { useGame } from "./game-provider";
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { LANDMARKS, collect, useCollected, type LandmarkId } from "@/lib/landmarks";
+import { LandmarkArt } from "./landmark-icon";
 
 const PINS: Record<SceneName, { x: number; y: number }> = {
   station: { x: 230, y: 250 },
@@ -22,6 +26,10 @@ function Tree({ x, y }: { x: number; y: number }) {
 
 export function MapView({ stamps }: { stamps: string[] }) {
   const { openScene } = useGame();
+  const got = useCollected();
+  const [toast, setToast] = useState<{ id: LandmarkId; isNew: boolean } | null>(null);
+  const grab = (id: LandmarkId) => setToast({ id, isNew: collect(id) });
+  const toastL = toast ? LANDMARKS.find((l) => l.id === toast.id) : undefined;
   const streets = [...Array(14)].map((_, i) => i);
   return (
     <section className="paper tape p-4 sm:p-6">
@@ -43,7 +51,7 @@ export function MapView({ stamps }: { stamps: string[] }) {
         <rect width="900" height="500" className="fill-land" />
         <path d="M560 500 Q640 430 760 450 Q840 400 900 420 V500Z" className="fill-water" />
         <path d="M560 500 Q640 430 760 450 Q840 400 900 420 V500Z" fill="url(#waves)" />
-        <text x="620" y="490" className="fill-secondary font-hand" fontSize="22">Tokyo Bay 東京湾</text>
+        <text x="680" y="492" className="fill-secondary font-hand" fontSize="22">Tokyo Bay 東京湾</text>
         {/* street grid */}
         {streets.map((i) => (
           <g key={i} className="stroke-card" strokeWidth="5">
@@ -68,22 +76,35 @@ export function MapView({ stamps }: { stamps: string[] }) {
         {/* Yamanote loop */}
         <ellipse cx="420" cy="260" rx="250" ry="170" className="fill-none stroke-matcha" strokeWidth="6" strokeDasharray="22 6" />
         <text x="190" y="440" className="fill-matcha font-bold" fontSize="13">JR Yamanote Line</text>
-        {/* landmarks */}
-        <g transform="translate(400 420)">
-          <path d="M0 0 L12 -60 L24 0Z" className="fill-primary stroke-foreground" strokeWidth="2" />
-          <line x1="4" y1="-20" x2="20" y2="-20" className="stroke-card" strokeWidth="2" />
-          <text x="12" y="16" textAnchor="middle" fontSize="11" className="fill-foreground">Tokyo Tower</text>
-        </g>
-        <g transform="translate(860 230)">
-          <rect x="-4" y="0" width="8" height="70" className="fill-secondary" />
-          <circle cy="20" r="8" className="fill-secondary" />
-          <text y="88" textAnchor="middle" fontSize="11" className="fill-foreground">Skytree</text>
-        </g>
-        <g transform="translate(110 380)">
-          <path d="M-30 0 Q0 -60 30 0Z" className="fill-card stroke-foreground" strokeWidth="2" />
-          <path d="M-12 -24 L0 -40 L12 -24Z" className="fill-card" />
-          <text y="16" textAnchor="middle" fontSize="11" className="fill-foreground">Mt. Fuji view →</text>
-        </g>
+        {/* landmarks (clickable collectibles) */}
+        {LANDMARKS.map((l) => {
+          const has = got.includes(l.id);
+          return (
+            <g
+              key={l.id}
+              transform={`translate(${l.x - 22} ${l.y - 44})`}
+              role="button"
+              tabIndex={0}
+              aria-label={has ? `${l.name} (collected)` : `Collect ${l.name}`}
+              className="group cursor-pointer outline-hidden"
+              onClick={() => grab(l.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  grab(l.id);
+                }
+              }}
+            >
+              <circle cx="22" cy="22" r="28" className="fill-accent opacity-0 transition-opacity group-hover:opacity-70 group-focus-visible:opacity-70" />
+              <svg width="44" height="44" viewBox="0 0 60 60" className="overflow-visible">
+                <LandmarkArt id={l.id} collected />
+              </svg>
+              <text x="22" y="58" textAnchor="middle" fontSize="11" fontWeight="700" className="fill-foreground">
+                {has ? "★ " : ""}{l.name}
+              </text>
+            </g>
+          );
+        })}
         {DISTRICTS.map((d) => (
           <text key={d.t} x={d.x} y={d.y} textAnchor="middle" className="fill-foreground/60 font-display" fontSize="15" fontWeight="700" letterSpacing="2">
             {d.t}
@@ -135,6 +156,16 @@ export function MapView({ stamps }: { stamps: string[] }) {
           );
         })}
       </svg>
+      {toastL && toast && (
+        <div role="status" className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-xl bg-accent p-4 text-accent-foreground">
+          <svg viewBox="0 0 60 60" className="animate-pop size-14" aria-hidden><LandmarkArt id={toastL.id} collected /></svg>
+          <div className="min-w-0">
+            <p className="font-display text-lg font-bold">{toast.isNew ? `New collectible: ${toastL.name}!` : `${toastL.name} — already collected`}</p>
+            <p className="text-sm">{toastL.fact}</p>
+          </div>
+          <Link to="/collection" className="rounded-full bg-card px-4 py-2 text-sm font-bold">View ({got.length}/{LANDMARKS.length})</Link>
+        </div>
+      )}
       {stamps.length > 0 && (
         <div className="mt-6 flex flex-wrap gap-4">
           {stamps.map((s) => <Stamp key={s} scene={s} className="size-20" />)}
