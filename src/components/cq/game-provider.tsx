@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import type React from "react";
 import { parseState, type GameState, type SceneName } from "@/lib/cityquest";
 import { initialMockState, mockReducer, type MockAction } from "@/lib/mock-state";
 
@@ -20,7 +21,9 @@ interface GameCtx {
   openScene: (s: SceneName | null) => void;
 }
 
-const Ctx = createContext<GameCtx | null>(null);
+// Kept on globalThis so hot reloads of this file reuse one context object.
+const g = globalThis as unknown as { __cqGameCtx?: React.Context<GameCtx | null> };
+const Ctx = (g.__cqGameCtx ??= createContext<GameCtx | null>(null));
 
 export function useGame(): GameCtx {
   const c = useContext(Ctx);
