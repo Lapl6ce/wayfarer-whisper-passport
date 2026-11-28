@@ -107,7 +107,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const u = new SpeechSynthesisUtterance(state.reply);
     u.lang = state.replyLang;
     u.rate = state.speechRate;
-    const voice = synth.getVoices().find((v) => v.lang === state.replyLang);
+    const voice = synth.getVoices().find((v) => v.lang.replace("_", "-") === state.replyLang) ?? synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(state.replyLang.slice(0, 2).toLowerCase()));
     if (voice) u.voice = voice;
     u.onstart = () => setSpeaking(true);
     u.onend = () => setSpeaking(false);

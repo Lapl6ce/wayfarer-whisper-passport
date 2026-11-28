@@ -12,8 +12,13 @@ import { useTrip } from "@/lib/trip";
 
 function say(text: string, lang: string) {
   if (!("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
+  // Speak one option of "A/B" phrases and drop "…" placeholders so voices don't read symbols aloud.
+  const clean = text.replace(/([^\s/]+)\/[^\s]+/g, "$1").replace(/[…~〜]/g, " ").trim();
+  const u = new SpeechSynthesisUtterance(clean);
   u.lang = lang;
+  const voices = window.speechSynthesis.getVoices();
+  const v = voices.find((x) => x.lang.replace("_", "-") === lang) ?? voices.find((x) => x.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+  if (v) u.voice = v;
   u.rate = 0.85;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(u);
