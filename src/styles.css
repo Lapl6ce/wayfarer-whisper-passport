@@ -67,6 +67,8 @@
   --color-water: var(--water);
   --color-land: var(--land);
   --color-tape: var(--tape);
+  --color-gold: var(--gold);
+  --color-passport: var(--passport);
   --shadow-paper: var(--shadow-paper);
   --font-display: "Fraunces", Georgia, serif;
   --font-hand: "Caveat", cursive;
@@ -108,6 +110,8 @@
   --water: oklch(0.82 0.06 230);
   --land: oklch(0.93 0.04 110);
   --tape: oklch(0.88 0.1 95 / 75%);
+  --gold: oklch(0.8 0.12 85);
+  --passport: oklch(0.3 0.08 255);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -171,3 +175,10 @@ body {
 @utility animate-blink { animation: blink 4s infinite; }
 @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 var(--primary); } 100% { box-shadow: 0 0 0 18px transparent; } }
 @utility animate-pulse-ring { animation: pulse-ring 1.2s ease-out infinite; }
+
+@utility guilloche {
+  background-color: var(--card);
+  background-image:
+    repeating-radial-gradient(circle at 20% 30%, transparent 0 10px, oklch(0.42 0.09 255 / 6%) 10px 11px),
+    repeating-radial-gradient(circle at 80% 70%, transparent 0 14px, oklch(0.58 0.2 30 / 5%) 14px 15px);
+}

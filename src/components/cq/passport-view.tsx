@@ -2,37 +2,104 @@ import { SCENES, SCENE_INFO, sceneLabel, type GameState } from "@/lib/cityquest"
 import { CultureCard, PhraseList, TrapCard } from "./info-cards";
 import { Stamp } from "./stamp";
 
+function PageNo({ n }: { n: number }) {
+  return <div className="mt-4 text-center text-xs tracking-widest text-muted-foreground">— {n} —</div>;
+}
+
 export function PassportView({ state }: { state: GameState }) {
+  const count = state.stamps.length;
   return (
-    <div className="space-y-6">
-      <section className="paper tape bg-secondary p-6 text-secondary-foreground">
-        <p className="font-hand text-2xl opacity-80">Traveller from Canada 🍁</p>
-        <h1 className="font-display text-4xl font-bold">Passport</h1>
-        <div className="mt-5 flex flex-wrap gap-5">
-          {SCENES.map((s) =>
-            state.stamps.includes(s) ? (
-              <div key={s} className="rounded-full bg-card p-1"><Stamp scene={s} /></div>
-            ) : (
-              <div key={s} className="grid size-24 place-items-center rounded-full border-2 border-dashed border-secondary-foreground/50 text-center text-xs opacity-70">
-                {SCENE_INFO[s].emoji}<br />{SCENE_INFO[s].title}
-              </div>
-            ),
-          )}
+    <div className="space-y-8">
+      {/* Booklet spread: cover + identity page */}
+      <section className="grid overflow-hidden rounded-2xl shadow-paper md:grid-cols-2">
+        <div className="flex flex-col items-center justify-center gap-4 bg-passport p-10 text-center text-gold">
+          <p className="text-xs font-extrabold tracking-[0.4em] uppercase">Traveller's</p>
+          <div className="grid size-28 place-items-center rounded-full border-4 border-double border-gold">
+            <span className="font-jp text-5xl">旅</span>
+          </div>
+          <h1 className="font-display text-5xl font-black tracking-wide">PASSPORT</h1>
+          <p className="font-jp text-lg">旅券 · CityQuest Tokyo</p>
+          <div className="mt-2 h-px w-40 bg-gold/60" />
+          <p className="text-sm text-gold/80">{count} of 3 stops stamped</p>
+        </div>
+        <div className="guilloche p-6 sm:p-8">
+          <p className="text-xs font-extrabold tracking-widest text-secondary uppercase">Identity page</p>
+          <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-5">
+            <div className="grid h-36 w-28 place-items-center rounded-md border-2 border-border bg-muted text-5xl" aria-hidden>🧳</div>
+            <dl className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-3 text-sm">
+              {[
+                ["Name", "Traveller"],
+                ["Nationality", "Canadian 🍁"],
+                ["Destination", "Tokyo, Japan"],
+                ["Session", state.sessionId || "—"],
+                ["Stamps", `${count} / 3`],
+                ["Status", count === 3 ? "Ready to travel ✓" : "In training"],
+              ].map(([k, v]) => (
+                <div key={k} className="min-w-0">
+                  <dt className="text-[10px] font-extrabold tracking-widest text-muted-foreground uppercase">{k}</dt>
+                  <dd className="truncate font-bold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <p className="mt-6 overflow-hidden font-mono text-xs tracking-[0.2em] break-all text-muted-foreground">
+            P&lt;CANTRAVELLER&lt;&lt;CITYQUEST&lt;TOKYO&lt;&lt;&lt;&lt;&lt;&lt;
+          </p>
         </div>
       </section>
+
+      {/* Visa / stamp page */}
+      <section className="guilloche rounded-2xl p-6 shadow-paper sm:p-8">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-display text-2xl font-bold">Visas & entries</h2>
+          <span className="font-jp text-muted-foreground">査証</span>
+        </div>
+        <div className="mt-6 grid gap-6 sm:grid-cols-3">
+          {SCENES.map((s, i) => {
+            const has = state.stamps.includes(s);
+            return (
+              <div key={s} className="grid place-items-center rounded-xl border-2 border-dashed border-border p-5">
+                {has ? (
+                  <Stamp scene={s} className={i % 2 ? "rotate-6 size-28" : "size-28"} />
+                ) : (
+                  <div className="grid size-28 place-items-center rounded-full text-center text-sm text-muted-foreground">
+                    <div>
+                      <div className="text-3xl opacity-40">{SCENE_INFO[s].emoji}</div>
+                      Not yet visited
+                    </div>
+                  </div>
+                )}
+                <p className="mt-3 font-bold">{SCENE_INFO[s].title}</p>
+              </div>
+            );
+          })}
+        </div>
+        <PageNo n={2} />
+      </section>
+
       {state.passport.length === 0 ? (
-        <p className="paper p-6 text-center font-hand text-2xl text-muted-foreground">Finish a stop to collect your first page.</p>
+        <p className="guilloche rounded-2xl p-8 text-center font-hand text-2xl text-muted-foreground shadow-paper">
+          Finish a stop to fill your first page.
+        </p>
       ) : (
         state.passport.map((p, i) => (
-          <article key={`${p.scene}-${i}`} className="paper p-5 sm:p-6">
-            <h2 className="font-display text-2xl font-bold">{sceneLabel(p.scene)}</h2>
-            <div className="mt-4 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-              <PhraseList phrases={p.phrases} />
+          <article key={`${p.scene}-${i}`} className="guilloche relative rounded-2xl p-6 shadow-paper sm:p-8">
+            <div className="absolute top-5 right-5 hidden sm:block">
+              <Stamp scene={p.scene} className="size-20 opacity-80" />
+            </div>
+            <p className="text-xs font-extrabold tracking-widest text-secondary uppercase">Travel notes</p>
+            <h2 className="font-display text-3xl font-bold">{sceneLabel(p.scene)}</h2>
+            <div className="mt-6 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+              <div className="rounded-xl bg-card p-4 shadow-paper">
+                <h3 className="mb-2 text-xs font-extrabold tracking-widest text-muted-foreground uppercase">Phrases learned</h3>
+                <PhraseList phrases={p.phrases} />
+              </div>
               <div className="space-y-4">
                 {p.culture && <CultureCard culture={p.culture} />}
                 {p.trapAlert && <TrapCard trap={p.trapAlert} />}
               </div>
             </div>
+            <PageNo n={i + 3} />
           </article>
         ))
       )}
