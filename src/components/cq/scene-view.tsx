@@ -46,7 +46,7 @@ export function SceneView({ state }: { state: GameState }) {
   const scene = state.scene;
   const local = CITY_CONFIG[cityId].scenes[scene];
   const info = { ...SCENE_INFO[scene], place: local.place, jp: local.local, emoji: local.emoji };
-  const who = characterName(scene);
+  const who = characterName(scene, cityId);
   const [mode, setMode] = useState<"learn" | "test">("learn");
   const test = mode === "test";
   return (
@@ -82,10 +82,10 @@ export function SceneView({ state }: { state: GameState }) {
           </p>
         )}
         <div className="relative mx-5 mt-3 overflow-hidden rounded-xl border-4 border-foreground">
-          <Character scene={scene} speaking={speaking} />
-          <div className="absolute top-3 left-3 rounded-full bg-card/90 px-3 py-1 text-sm font-bold">
+          <div className="bg-card px-3 py-2 text-sm font-bold">
             {who.name} · <span className="text-muted-foreground">{who.role}</span>
           </div>
+          <Character scene={scene} city={cityId} speaking={speaking} />
           {state.completed && (
             <div className="absolute top-3 right-3 rounded-full bg-card p-1">
               <Stamp scene={scene} animate className="size-20" />

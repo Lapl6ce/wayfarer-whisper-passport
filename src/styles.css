@@ -69,6 +69,7 @@
   --color-tape: var(--tape);
   --color-gold: var(--gold);
   --color-passport: var(--passport);
+  --color-character-skin: var(--character-skin);
   --shadow-paper: var(--shadow-paper);
   --font-display: "Fraunces", Georgia, serif;
   --font-hand: "Caveat", cursive;
@@ -112,6 +113,7 @@
   --tape: oklch(0.88 0.1 95 / 75%);
   --gold: oklch(0.8 0.12 85);
   --passport: oklch(0.3 0.08 255);
+  --character-skin: oklch(0.88 0.06 60);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
