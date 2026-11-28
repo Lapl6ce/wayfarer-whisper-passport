@@ -37,3 +37,4 @@ use the editor.
 - Landmark collectibles are frontend-only, stored in browser localStorage (src/lib/landmarks.ts). Why: no backend field for them; shared /state contract must not change.
 - Landmark conversation lessons are scripted, frontend-only (src/lib/landmark-lessons.ts, route /landmark/$id); the mic only advances steps, no grading. Why: backend scenes are fixed to station/restaurant/market.
 - Trip setup (city, trip length, days until departure, minutes/day) is a frontend-only gate in AppShell stored in localStorage (src/lib/trip.ts). Why: no /state field for it; contract must not change.
+- City-specific map, landmarks and preview scripts live in src/lib/cities.ts keyed by trip city; landmark lessons remain Tokyo-only. Why: one config per city keeps views generic.

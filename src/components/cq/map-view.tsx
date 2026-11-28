@@ -3,30 +3,18 @@ import { Stamp } from "./stamp";
 import { useGame } from "./game-provider";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { LANDMARKS, collect, markVisited, useCollected, useVisitedStops, type LandmarkId } from "@/lib/landmarks";
+import { landmarksFor, collect, markVisited, useCollected, useVisitedStops, type LandmarkId } from "@/lib/landmarks";
 import { LANDMARK_LESSONS } from "@/lib/landmark-lessons";
 import { useNavigate } from "@tanstack/react-router";
 import { LandmarkArt } from "./landmark-icon";
+import { CITY_CONFIG } from "@/lib/cities";
+import { cityOf, useTrip } from "@/lib/trip";
 
 const PINS: Record<SceneName, { x: number; y: number }> = {
   station: { x: 230, y: 250 },
   restaurant: { x: 470, y: 300 },
   market: { x: 680, y: 190 },
 };
-
-const PIN_FACTS: Record<SceneName, string> = {
-  station: "Shinjuku Station has more than 200 exits.",
-  restaurant: "Slurping your noodles is polite — it cools them down.",
-  market: "Ameyoko began as a market under the train tracks.",
-};
-
-const DISTRICTS = [
-  { x: 140, y: 150, t: "Shinjuku 新宿" },
-  { x: 300, y: 390, t: "Shibuya 渋谷" },
-  { x: 560, y: 120, t: "Ueno 上野" },
-  { x: 640, y: 30, t: "Asakusa 浅草" },
-  { x: 600, y: 410, t: "Ginza 銀座" },
-];
 
 function Tree({ x, y }: { x: number; y: number }) {
   return <circle cx={x} cy={y} r="7" className="fill-matcha stroke-foreground/30" />;
@@ -41,6 +29,10 @@ export function MapView({ stamps }: { stamps: string[] }) {
   const got = useCollected();
   const visitedStops = useVisitedStops();
   const navigate = useNavigate();
+  const cityId = useTrip()?.city ?? "tokyo";
+  const cfg = CITY_CONFIG[cityId];
+  const cityName = cityOf(cityId).name;
+  const LANDMARKS = landmarksFor(cityId);
   const [toast, setToast] = useState<{ id: LandmarkId; isNew: boolean } | null>(null);
   const [fact, setFact] = useState<Fact | null>(null);
   const grab = (id: LandmarkId) => {
@@ -62,14 +54,14 @@ export function MapView({ stamps }: { stamps: string[] }) {
     <section className="paper tape p-4 sm:p-6">
       <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
         <div className="min-w-0">
-          <p className="font-hand text-2xl text-secondary">Day 1 · Tokyo</p>
+          <p className="font-hand text-2xl text-secondary">Day 1 · {cityName}</p>
           <h1 className="font-display text-3xl font-bold sm:text-4xl">Where to next?</h1>
         </div>
         <p className="text-right text-sm text-muted-foreground">{stamps.length} / 3 stamps</p>
       </div>
       <p className="mb-4 text-muted-foreground">Explore! Grey pins and landmarks are places you haven't visited yet. Click a pin to start a stop, or a landmark (💬 = conversation lesson).</p>
       <div className="relative">
-      <svg viewBox="0 0 900 500" className="h-auto w-full rounded-lg border-4 border-foreground" role="img" aria-label="Illustrated map of Tokyo with three stops">
+      <svg viewBox="0 0 900 500" className="h-auto w-full rounded-lg border-4 border-foreground" role="img" aria-label={`Illustrated map of ${cityName} with three stops`}>
         <defs>
           <pattern id="waves" width="30" height="14" patternUnits="userSpaceOnUse">
             <path d="M0 7 Q7.5 0 15 7 T30 7" className="fill-none stroke-card/60" strokeWidth="1.5" />
@@ -77,9 +69,13 @@ export function MapView({ stamps }: { stamps: string[] }) {
         </defs>
         {/* land + bay */}
         <rect width="900" height="500" className="fill-land" />
-        <path d="M560 500 Q640 430 760 450 Q840 400 900 420 V500Z" className="fill-water" />
-        <path d="M560 500 Q640 430 760 450 Q840 400 900 420 V500Z" fill="url(#waves)" />
-        <text x="680" y="492" className="fill-secondary font-hand" fontSize="22">Tokyo Bay 東京湾</text>
+        {cfg.waterFill && (
+          <>
+            <path d={cfg.waterFill.d} className="fill-water" />
+            <path d={cfg.waterFill.d} fill="url(#waves)" />
+            <text x={cfg.waterFill.lx} y={cfg.waterFill.ly} className="fill-secondary font-hand" fontSize="22">{cfg.waterFill.label}</text>
+          </>
+        )}
         {/* street grid */}
         {streets.map((i) => (
           <g key={i} className="stroke-card" strokeWidth="5">
@@ -91,19 +87,24 @@ export function MapView({ stamps }: { stamps: string[] }) {
         {[...Array(28)].map((_, i) => (
           <rect key={i} x={40 + ((i * 131) % 820)} y={30 + ((i * 89) % 380)} width={20 + (i % 3) * 10} height="16" rx="3" className="fill-muted stroke-border" />
         ))}
-        {/* Sumida river */}
-        <path d="M760 0 Q720 120 780 220 T720 440 L740 460" className="fill-none stroke-water" strokeWidth="22" strokeLinecap="round" />
-        <text x="790" y="300" className="fill-secondary font-hand" fontSize="18" transform="rotate(70 790 300)">Sumida River</text>
+        {cfg.rivers.map((r) => (
+          <g key={r.label}>
+            <path d={r.d} className="fill-none stroke-water" strokeWidth={r.width} strokeLinecap="round" />
+            <text x={r.lx} y={r.ly} className="fill-secondary font-hand" fontSize="18" transform={`rotate(${r.rot} ${r.lx} ${r.ly})`}>{r.label}</text>
+          </g>
+        ))}
         {/* parks */}
-        <ellipse cx="330" cy="200" rx="60" ry="40" className="fill-matcha/50" />
-        <text x="330" y="205" textAnchor="middle" className="fill-foreground/70" fontSize="12">Yoyogi Park</text>
-        <ellipse cx="560" cy="80" rx="55" ry="32" className="fill-matcha/50" />
-        <rect x="430" y="210" width="90" height="60" rx="20" className="fill-matcha/50 stroke-water" strokeWidth="6" />
-        <text x="475" y="245" textAnchor="middle" className="fill-foreground/70" fontSize="11">Imperial Palace</text>
-        {[[300, 185], [350, 215], [545, 70], [575, 90], [450, 225], [500, 255]].map(([x, y]) => <Tree key={`${x}${y}`} x={x!} y={y!} />)}
+        {cfg.parks.map((k) => (
+          <g key={k.label}>
+            <ellipse cx={k.cx} cy={k.cy} rx={k.rx} ry={k.ry} className="fill-matcha/50" />
+            <Tree x={k.cx - k.rx / 2} y={k.cy - 6} />
+            <Tree x={k.cx + k.rx / 2} y={k.cy + 4} />
+            <text x={k.cx} y={k.cy + 5} textAnchor="middle" className="fill-foreground/70" fontSize="12">{k.label}</text>
+          </g>
+        ))}
         {/* Yamanote loop */}
         <ellipse cx="420" cy="260" rx="250" ry="170" className="fill-none stroke-matcha" strokeWidth="6" strokeDasharray="22 6" />
-        <text x="190" y="440" className="fill-matcha font-bold" fontSize="13">JR Yamanote Line</text>
+        <text x="190" y="440" className="fill-matcha font-bold" fontSize="13">{cfg.rail}</text>
         {/* landmarks (clickable collectibles) */}
         {LANDMARKS.map((l) => {
           const has = got.includes(l.id);
@@ -139,7 +140,7 @@ export function MapView({ stamps }: { stamps: string[] }) {
             </g>
           );
         })}
-        {DISTRICTS.map((d) => (
+        {cfg.districts.map((d) => (
           <text key={d.t} x={d.x} y={d.y} textAnchor="middle" className="fill-foreground/60 font-display" fontSize="15" fontWeight="700" letterSpacing="2">
             {d.t}
           </text>
@@ -170,9 +171,9 @@ export function MapView({ stamps }: { stamps: string[] }) {
               tabIndex={0}
               aria-label={`Go to ${SCENE_INFO[s].title}`}
               className="group cursor-pointer outline-hidden"
-              onMouseEnter={() => setFact({ x: p.x, y: p.y - 76, title: SCENE_INFO[s].title, text: PIN_FACTS[s] })}
+              onMouseEnter={() => setFact({ x: p.x, y: p.y - 76, title: SCENE_INFO[s].title, text: cfg.scenes[s].fact })}
               onMouseLeave={() => setFact(null)}
-              onFocus={() => setFact({ x: p.x, y: p.y - 76, title: SCENE_INFO[s].title, text: PIN_FACTS[s] })}
+              onFocus={() => setFact({ x: p.x, y: p.y - 76, title: SCENE_INFO[s].title, text: cfg.scenes[s].fact })}
               onBlur={() => setFact(null)}
               onClick={() => go(s)}
               onKeyDown={(e) => {
@@ -186,10 +187,10 @@ export function MapView({ stamps }: { stamps: string[] }) {
               <g className={`transition-all duration-200 group-hover:-translate-y-2 group-hover:scale-110 group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:scale-110 group-focus-visible:grayscale-0 ${seen ? "" : "opacity-60 grayscale"}`}>
               <path d="M0 0 C-30 -30 -30 -70 0 -70 C30 -70 30 -30 0 0Z" className={done ? "fill-matcha stroke-foreground" : "fill-primary stroke-foreground"} strokeWidth="3" transform="translate(0 0)" />
               <circle cy="-46" r="18" className="fill-card" />
-              <text textAnchor="middle" y="-38" fontSize="22">{SCENE_INFO[s].emoji}</text>
+              <text textAnchor="middle" y="-38" fontSize="22">{cfg.scenes[s].emoji}</text>
               <rect x="-70" y="8" width="140" height="42" rx="8" className="fill-card stroke-foreground transition-colors group-hover:fill-accent" strokeWidth="2" />
               <text textAnchor="middle" y="28" className="fill-foreground font-display" fontSize="16" fontWeight="700">{SCENE_INFO[s].title}</text>
-              <text textAnchor="middle" y="44" className="fill-muted-foreground" fontSize="11">{done ? "Stamped ✓" : SCENE_INFO[s].place}</text>
+              <text textAnchor="middle" y="44" className="fill-muted-foreground" fontSize="11">{done ? "Stamped ✓" : cfg.scenes[s].place}</text>
               </g>
             </g>
           );

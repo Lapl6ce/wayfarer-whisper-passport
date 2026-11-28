@@ -1,6 +1,13 @@
 import type { Culture, GameState, Phrase, SceneName, TrapAlert } from "./cityquest";
+import { CITY_CONFIG } from "./cities";
+import { currentCity } from "./trip";
 
-interface MockScene {
+function contentFor(): Record<SceneName, MockScene> {
+  const city = currentCity();
+  return city === "tokyo" ? MOCK_CONTENT : CITY_CONFIG[city].mock;
+}
+
+export interface MockScene {
   opening: string;
   openingTranslation: string;
   hint: string;
@@ -107,13 +114,13 @@ export type MockAction =
 
 export function mockReducer(s: GameState, a: MockAction): GameState {
   const cur = s.scene as SceneName;
-  const c = MOCK_CONTENT[cur] as MockScene | undefined;
+  const c = contentFor()[cur] as MockScene | undefined;
   switch (a.type) {
     case "map":
       return { ...s, scene: "map", reply: "", translation: "", hint: "", lastUtterance: "", phrases: [], culture: null, trapAlert: null, completed: false };
     case "start": {
-      const m = MOCK_CONTENT[a.scene];
-      return { ...s, scene: a.scene, speechId: s.speechId + 1, reply: m.opening, translation: m.openingTranslation, speechRate: 1, hint: "", lastUtterance: "", phrases: m.phrases, culture: null, trapAlert: null, completed: false };
+      const m = contentFor()[a.scene];
+      return { ...s, replyLang: CITY_CONFIG[currentCity()].lang, scene: a.scene, speechId: s.speechId + 1, reply: m.opening, translation: m.openingTranslation, speechRate: 1, hint: "", lastUtterance: "", phrases: m.phrases, culture: null, trapAlert: null, completed: false };
     }
     case "respond":
       if (!c) return s;

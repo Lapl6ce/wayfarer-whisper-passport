@@ -7,6 +7,8 @@ import { MicButton } from "./mic-button";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Phrase } from "@/lib/cityquest";
+import { CITY_CONFIG } from "@/lib/cities";
+import { useTrip } from "@/lib/trip";
 
 function say(text: string, lang: string) {
   if (!("speechSynthesis" in window)) return;
@@ -34,9 +36,11 @@ function LearnCards({ phrases, lang }: { phrases: Phrase[]; lang: string }) {
 
 export function SceneView({ state }: { state: GameState }) {
   const { speaking, isMock, dispatchMock } = useGame();
+  const cityId = useTrip()?.city ?? "tokyo";
   if (!isSceneName(state.scene)) return null;
   const scene = state.scene;
-  const info = SCENE_INFO[scene];
+  const local = CITY_CONFIG[cityId].scenes[scene];
+  const info = { ...SCENE_INFO[scene], place: local.place, jp: local.local, emoji: local.emoji };
   const who = characterName(scene);
   const [mode, setMode] = useState<"learn" | "test">("learn");
   const test = mode === "test";

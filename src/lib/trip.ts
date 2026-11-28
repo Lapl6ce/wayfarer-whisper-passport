@@ -27,3 +27,27 @@ export function saveTrip(t: TripSetup) {
 export function cityOf(id: CityId) {
   return CITIES.find((c) => c.id === id)!;
 }
+
+// Reactive access so the map and scenes switch when the city changes.
+import { useSyncExternalStore } from "react";
+const listeners = new Set<() => void>();
+let current: TripSetup | null | undefined;
+export function getTrip(): TripSetup | null {
+  if (current === undefined) current = loadTrip();
+  return current;
+}
+export function setTrip(t: TripSetup) {
+  saveTrip(t);
+  current = t;
+  listeners.forEach((l) => l());
+}
+export function useTrip(): TripSetup | null | undefined {
+  return useSyncExternalStore(
+    (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
+    getTrip,
+    () => undefined,
+  );
+}
+export function currentCity(): CityId {
+  return getTrip()?.city ?? "tokyo";
+}

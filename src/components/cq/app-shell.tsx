@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
-import { cityOf, loadTrip, saveTrip, type TripSetup } from "@/lib/trip";
+import { useState, type ReactNode } from "react";
+import { cityOf, setTrip, useTrip } from "@/lib/trip";
 import { TripSetupView } from "./trip-setup";
 import { Button } from "@/components/ui/button";
 import { useGame } from "./game-provider";
@@ -17,15 +17,13 @@ function SpeakingBars() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { audioOn, speaking, startGame, speechSupported, error, state, isMock } = useGame();
+  const { dispatchMock, audioOn, speaking, startGame, speechSupported, error, state, isMock } = useGame();
   const navCls = "rounded-full px-4 py-1.5 font-bold transition-colors hover:bg-muted";
-  const [trip, setTrip] = useState<TripSetup | null>(null);
-  const [ready, setReady] = useState(false);
+  const trip = useTrip();
   const [editing, setEditing] = useState(false);
-  useEffect(() => { setTrip(loadTrip()); setReady(true); }, []);
-  if (!ready) return <div className="min-h-screen" />;
+  if (trip === undefined) return <div className="min-h-screen" />;
   if (!trip || editing)
-    return <div className="min-h-screen"><TripSetupView initial={trip} onDone={(t) => { saveTrip(t); setTrip(t); setEditing(false); }} /></div>;
+    return <div className="min-h-screen"><TripSetupView initial={trip} onDone={(t) => { if (t.city !== trip?.city) dispatchMock({ type: "reset" }); setTrip(t); setEditing(false); }} /></div>;
   const city = cityOf(trip.city);
   return (
     <div className="min-h-screen">
