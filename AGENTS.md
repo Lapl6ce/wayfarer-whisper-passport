@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## CityQuest frontend
+- Frontend only displays backend GET {VITE_API_URL}/state; no game logic, AI or database (Lovable Cloud intentionally off). Why: team split into three workstreams.
+- Never rename or add /state fields; types live in src/lib/cityquest.ts. Why: shared contract.
+- Polling uses a setTimeout chain scheduled after each request settles (no overlap); state shared via GameProvider in __root. Why: spec.
+- Without VITE_API_URL, src/lib/mock-state.ts drives the UI with mock-only controls. Why: preview without backend.
