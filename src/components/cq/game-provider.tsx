@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
-import { parseState, type GameState } from "@/lib/cityquest";
+import { parseState, type GameState, type SceneName } from "@/lib/cityquest";
 import { initialMockState, mockReducer, type MockAction } from "@/lib/mock-state";
 
 const API_URL = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -16,6 +16,8 @@ interface GameCtx {
   speaking: boolean;
   startGame: () => void;
   speechSupported: boolean;
+  picked: SceneName | null;
+  openScene: (s: SceneName | null) => void;
 }
 
 const Ctx = createContext<GameCtx | null>(null);
@@ -59,6 +61,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const state = IS_MOCK ? mockState : remote;
+  const [picked, setPicked] = useState<SceneName | null>(null);
+  const openScene = useCallback((s: SceneName | null) => {
+    if (IS_MOCK) dispatchMock(s ? { type: "start", scene: s } : { type: "map" });
+    else setPicked(s);
+  }, []);
+  // When the backend moves to a new scene, follow it.
+  const remoteScene = remote?.scene;
+  useEffect(() => {
+    setPicked(null);
+  }, [remoteScene]);
 
   // Speech
   const [speechSupported, setSpeechSupported] = useState(false);
@@ -112,6 +124,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
         speaking,
         startGame,
         speechSupported,
+        picked,
+        openScene,
       }}
     >
       {children}

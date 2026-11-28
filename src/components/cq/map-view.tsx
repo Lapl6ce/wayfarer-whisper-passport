@@ -1,5 +1,6 @@
 import { SCENE_INFO, SCENES, type SceneName } from "@/lib/cityquest";
 import { Stamp } from "./stamp";
+import { useGame } from "./game-provider";
 
 const PINS: Record<SceneName, { x: number; y: number }> = {
   station: { x: 230, y: 250 },
@@ -20,6 +21,7 @@ function Tree({ x, y }: { x: number; y: number }) {
 }
 
 export function MapView({ stamps }: { stamps: string[] }) {
+  const { openScene } = useGame();
   const streets = [...Array(14)].map((_, i) => i);
   return (
     <section className="paper tape p-4 sm:p-6">
@@ -30,7 +32,7 @@ export function MapView({ stamps }: { stamps: string[] }) {
         </div>
         <p className="text-right text-sm text-muted-foreground">{stamps.length} / 3 stamps</p>
       </div>
-      <p className="mb-4 text-muted-foreground">Say which stop you want to visit. Any order works.</p>
+      <p className="mb-4 text-muted-foreground">Click a pin (or say where you want to go) to start learning. Any order works.</p>
       <svg viewBox="0 0 900 500" className="h-auto w-full rounded-lg border-4 border-foreground" role="img" aria-label="Illustrated map of Tokyo with three stops">
         <defs>
           <pattern id="waves" width="30" height="14" patternUnits="userSpaceOnUse">
@@ -105,13 +107,30 @@ export function MapView({ stamps }: { stamps: string[] }) {
           const p = PINS[s];
           const done = stamps.includes(s);
           return (
-            <g key={s} transform={`translate(${p.x} ${p.y})`}>
+            <g
+              key={s}
+              transform={`translate(${p.x} ${p.y})`}
+              role="button"
+              tabIndex={0}
+              aria-label={`Go to ${SCENE_INFO[s].title}`}
+              className="group cursor-pointer outline-hidden"
+              onClick={() => openScene(s)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openScene(s);
+                }
+              }}
+            >
+              <circle r="46" cy="-36" className="fill-accent opacity-0 transition-opacity group-hover:opacity-70 group-focus-visible:opacity-70" />
+              <g className="transition-transform duration-200 group-hover:-translate-y-2 group-hover:scale-110 group-focus-visible:scale-110">
               <path d="M0 0 C-30 -30 -30 -70 0 -70 C30 -70 30 -30 0 0Z" className={done ? "fill-matcha stroke-foreground" : "fill-primary stroke-foreground"} strokeWidth="3" transform="translate(0 0)" />
               <circle cy="-46" r="18" className="fill-card" />
               <text textAnchor="middle" y="-38" fontSize="22">{SCENE_INFO[s].emoji}</text>
-              <rect x="-70" y="8" width="140" height="42" rx="8" className="fill-card stroke-foreground" strokeWidth="2" />
+              <rect x="-70" y="8" width="140" height="42" rx="8" className="fill-card stroke-foreground transition-colors group-hover:fill-accent" strokeWidth="2" />
               <text textAnchor="middle" y="28" className="fill-foreground font-display" fontSize="16" fontWeight="700">{SCENE_INFO[s].title}</text>
               <text textAnchor="middle" y="44" className="fill-muted-foreground" fontSize="11">{done ? "Stamped ✓" : SCENE_INFO[s].place}</text>
+              </g>
             </g>
           );
         })}

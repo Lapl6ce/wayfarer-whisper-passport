@@ -3,6 +3,7 @@ import { useGame } from "@/components/cq/game-provider";
 import { StatusPanel } from "@/components/cq/app-shell";
 import { MapView } from "@/components/cq/map-view";
 import { SceneView } from "@/components/cq/scene-view";
+import { SCENE_INFO } from "@/lib/cityquest";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,7 +20,30 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { state, loading, error } = useGame();
+  const { state, loading, error, picked, openScene } = useGame();
   if (!state) return <StatusPanel loading={loading} error={error} />;
-  return state.scene === "map" ? <MapView stamps={state.stamps} /> : <SceneView key={state.scene} state={state} />;
+  const back = (
+    <button onClick={() => openScene(null)} className="mb-3 font-bold text-secondary hover:underline">
+      ← Back to map
+    </button>
+  );
+  // Live mode: a clicked pin waits until the game server opens that stop.
+  if (picked && picked !== state.scene) {
+    return (
+      <div>
+        {back}
+        <div className="paper p-8 text-center">
+          <p className="font-display text-2xl font-bold">Heading to {SCENE_INFO[picked].title} {SCENE_INFO[picked].emoji}</p>
+          <p className="mt-2 text-muted-foreground">Say “take me to the {picked}” to start this stop.</p>
+        </div>
+      </div>
+    );
+  }
+  if (state.scene === "map") return <MapView stamps={state.stamps} />;
+  return (
+    <div>
+      {back}
+      <SceneView key={state.scene} state={state} />
+    </div>
+  );
 }
