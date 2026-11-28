@@ -1,11 +1,11 @@
 // Frontend-only trip setup, stored in browser localStorage (not part of /state).
-export type CityId = "paris" | "nyc" | "tokyo" | "bangkok";
+export type CityId = "paris" | "nyc" | "tokyo" | "mexico";
 
 export const CITIES: { id: CityId; name: string; country: string; language: string; flag: string; hello: string; emblem: string; passportWord: string; visaWord: string }[] = [
   { id: "paris", name: "Paris", country: "France", language: "French", flag: "🇫🇷", hello: "Bonjour", emblem: "⚜", passportWord: "Passeport", visaWord: "Visa" },
   { id: "nyc", name: "New York", country: "USA", language: "English", flag: "🇺🇸", hello: "Hey there", emblem: "★", passportWord: "Passport", visaWord: "Entry" },
   { id: "tokyo", name: "Tokyo", country: "Japan", language: "Japanese", flag: "🇯🇵", hello: "こんにちは", emblem: "旅", passportWord: "旅券", visaWord: "査証" },
-  { id: "bangkok", name: "Bangkok", country: "Thailand", language: "Thai", flag: "🇹🇭", hello: "สวัสดี", emblem: "ช้าง", passportWord: "หนังสือเดินทาง", visaWord: "วีซ่า" },
+  { id: "mexico", name: "Mexico City", country: "Mexico", language: "Spanish", flag: "🇲🇽", hello: "¡Hola!", emblem: "☀", passportWord: "Pasaporte", visaWord: "Visado" },
 ];
 
 export type TripSetup = { city: CityId; tripDays: number; daysUntil: number; minutesPerDay: number };
