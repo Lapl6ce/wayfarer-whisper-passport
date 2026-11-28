@@ -48,9 +48,6 @@ export function useTrip(): TripSetup | null | undefined {
     () => undefined,
   );
 }
-export function isCityId(s: string): s is CityId {
-  return CITIES.some((c) => c.id === s);
-}
 export function currentCity(): CityId {
   return getTrip()?.city ?? "tokyo";
 }

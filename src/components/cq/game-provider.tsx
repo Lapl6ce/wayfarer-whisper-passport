@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import type React from "react";
 import { parseState, type GameState, type SceneName } from "@/lib/cityquest";
-import { isCityId, useTrip, type CityId } from "@/lib/trip";
 import { initialMockState, mockReducer, type MockAction } from "@/lib/mock-state";
 
 const API_URL = (import.meta.env["VITE_API_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -30,15 +29,6 @@ export function useGame(): GameCtx {
   const c = useContext(Ctx);
   if (!c) throw new Error("useGame outside GameProvider");
   return c;
-}
-
-/** City being shown: backend's state.city when connected, otherwise the trip setup city. */
-export function useCity(): CityId {
-  const trip = useTrip();
-  const c = useContext(Ctx);
-  const remote = !IS_MOCK ? c?.state?.city : undefined;
-  if (remote && isCityId(remote)) return remote;
-  return trip?.city ?? "tokyo";
 }
 
 export function GameProvider({ children }: { children: ReactNode }) {

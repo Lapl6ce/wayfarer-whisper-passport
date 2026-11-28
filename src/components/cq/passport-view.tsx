@@ -1,17 +1,16 @@
-import { useCity } from "./game-provider";
 import { SCENES, SCENE_INFO, sceneLabel, type GameState } from "@/lib/cityquest";
 import { CultureCard, PhraseList, TrapCard } from "./info-cards";
 import { Stamp } from "./stamp";
 import { CITY_CONFIG } from "@/lib/cities";
-import { cityOf, isCityId } from "@/lib/trip";
+import { cityOf, useTrip } from "@/lib/trip";
 
 function PageNo({ n }: { n: number }) {
   return <div className="mt-4 text-center text-xs tracking-widest text-muted-foreground">— {n} —</div>;
 }
 
 export function PassportView({ state }: { state: GameState }) {
-  const cityId = useCity();
-  const count = state.stamps.filter((st) => st.city === cityId).length;
+  const count = state.stamps.length;
+  const cityId = useTrip()?.city ?? "tokyo";
   const city = cityOf(cityId);
   const local = CITY_CONFIG[cityId].scenes;
   return (
@@ -63,11 +62,11 @@ export function PassportView({ state }: { state: GameState }) {
         </div>
         <div className="mt-6 grid gap-6 sm:grid-cols-3">
           {SCENES.map((s, i) => {
-            const has = state.stamps.some((st) => st.city === cityId && st.scene === s);
+            const has = state.stamps.includes(s);
             return (
               <div key={s} className="grid place-items-center rounded-xl border-2 border-dashed border-border p-5">
                 {has ? (
-                  <Stamp scene={s} city={cityId} className={i % 2 ? "rotate-6 size-28" : "size-28"} />
+                  <Stamp scene={s} className={i % 2 ? "rotate-6 size-28" : "size-28"} />
                 ) : (
                   <div className="grid size-28 place-items-center rounded-full text-center text-sm text-muted-foreground">
                     <div>
@@ -91,11 +90,11 @@ export function PassportView({ state }: { state: GameState }) {
         </p>
       ) : (
         state.passport.map((p, i) => (
-          <article key={`${p.city}-${p.scene}-${i}`} className="guilloche relative rounded-2xl p-6 shadow-paper sm:p-8">
+          <article key={`${p.scene}-${i}`} className="guilloche relative rounded-2xl p-6 shadow-paper sm:p-8">
             <div className="absolute top-5 right-5 hidden sm:block">
-              <Stamp scene={p.scene} city={p.city} className="size-20 opacity-80" />
+              <Stamp scene={p.scene} className="size-20 opacity-80" />
             </div>
-            <p className="text-xs font-extrabold tracking-widest text-secondary uppercase">Travel notes · {isCityId(p.city) ? `${cityOf(p.city).flag} ${cityOf(p.city).name}` : p.city}</p>
+            <p className="text-xs font-extrabold tracking-widest text-secondary uppercase">Travel notes</p>
             <h2 className="font-display text-3xl font-bold">{sceneLabel(p.scene)}</h2>
             <div className="mt-6 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
               <div className="rounded-xl bg-card p-4 shadow-paper">

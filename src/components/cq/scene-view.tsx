@@ -1,13 +1,14 @@
 import { SCENE_INFO, isSceneName, type GameState } from "@/lib/cityquest";
 import { CultureCard, PhraseList, TrapCard } from "./info-cards";
 import { Stamp } from "./stamp";
-import { useGame , useCity } from "./game-provider";
+import { useGame } from "./game-provider";
 import { Character, characterName } from "./character";
 import { MicButton } from "./mic-button";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Phrase } from "@/lib/cityquest";
 import { CITY_CONFIG } from "@/lib/cities";
+import { useTrip } from "@/lib/trip";
 
 function say(text: string, lang: string) {
   if (!("speechSynthesis" in window)) return;
@@ -40,7 +41,7 @@ function LearnCards({ phrases, lang }: { phrases: Phrase[]; lang: string }) {
 
 export function SceneView({ state }: { state: GameState }) {
   const { speaking, isMock, dispatchMock } = useGame();
-  const cityId = useCity();
+  const cityId = useTrip()?.city ?? "tokyo";
   if (!isSceneName(state.scene)) return null;
   const scene = state.scene;
   const local = CITY_CONFIG[cityId].scenes[scene];
