@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { SceneName } from "@/lib/cityquest";
 import type { CityId } from "@/lib/trip";
 import { sceneArt, type Look } from "@/lib/city-scene-art";
+import { SignLabel } from "./sign-label";
 
 export type { Look } from "@/lib/city-scene-art";
 
@@ -20,10 +21,10 @@ function Backdrop({ scene, city }: { scene: SceneName; city: CityId }) {
         {city === "mexico" && <g className="stroke-primary" strokeWidth="8"><path d="M0 135 H400 M30 135 V195 M370 135 V195" /></g>}
         <rect y="200" width="400" height="100" className="fill-muted" />
         <rect x="20" y="40" width="160" height="40" rx="6" className="fill-secondary" />
-        <text x="100" y="66" textAnchor="middle" className="fill-card font-jp" fontSize="18">{art.sign}</text>
+        <SignLabel x={26} y={44} width={148} height={32} className="text-card font-jp text-[18px]">{art.sign}</SignLabel>
         <rect x="250" y="30" width="120" height="50" rx="6" className="fill-foreground" />
-        <text x="310" y="52" textAnchor="middle" className="fill-accent" fontSize="13">{art.detail}</text>
-        <text x="310" y="70" textAnchor="middle" className="fill-matcha" fontSize="11">{art.menu}</text>
+        <SignLabel x={256} y={35} width={108} height={20} className="text-accent text-[13px]">{art.detail}</SignLabel>
+        <SignLabel x={256} y={56} width={108} height={20} className="text-matcha text-[11px]">{art.menu}</SignLabel>
         <rect y="190" width="400" height="10" className="fill-accent" />
       </g>
     );
@@ -41,9 +42,9 @@ function Backdrop({ scene, city }: { scene: SceneName; city: CityId }) {
         {city === "nyc" && <g><rect x="270" y="100" width="105" height="90" rx="10" className="fill-primary stroke-card" strokeWidth="4" /><path d="M280 115 H365 M280 135 H365 M280 155 H365" className="stroke-card" strokeWidth="3" /><rect x="265" y="185" width="115" height="12" className="fill-secondary" /></g>}
         {city === "mexico" && <g>{[30, 80, 130, 280, 330, 380].map((x, i) => <path key={x} d={`M${x - 18} 24 H${x + 18} L${x} 55Z`} className={i % 2 ? "fill-matcha" : "fill-primary"} />)}<path d="M280 175 L305 85 H330 L355 175Z" className="fill-primary stroke-foreground" strokeWidth="3" /><path d="M290 110 H345 M285 130 H350 M280 150 H355" className="stroke-accent" strokeWidth="4" /></g>}
         <rect x="15" y="90" width="120" height="85" rx="4" className="fill-card stroke-border" />
-        <text x="75" y="118" textAnchor="middle" className="font-jp fill-foreground" fontSize="16">{art.sign}</text>
-        <text x="75" y="143" textAnchor="middle" className="fill-primary" fontSize="12">{art.menu}</text>
-        <text x="75" y="162" textAnchor="middle" className="fill-secondary" fontSize="10">{art.detail}</text>
+        <SignLabel x={23} y={98} width={104} height={26} className="font-jp text-foreground text-[16px]">{art.sign}</SignLabel>
+        <SignLabel x={23} y={127} width={104} height={23} className="text-primary text-[12px]">{art.menu}</SignLabel>
+        <SignLabel x={23} y={151} width={104} height={19} className="text-secondary text-[10px]">{art.detail}</SignLabel>
         <rect y="230" width="400" height="70" className="fill-foreground" />
       </g>
     );
@@ -52,10 +53,14 @@ function Backdrop({ scene, city }: { scene: SceneName; city: CityId }) {
       <rect width="400" height="300" className={art.person.bg} />
       {city === "nyc" && [85, 145, 205].map((y) => <path key={y} d={`M0 ${y} H400 M40 ${y} V${y + 30} M360 ${y} V${y + 30}`} className="stroke-border" strokeWidth="3" />)}
       <path d="M0 0 H400 V40 Q350 70 300 40 Q250 70 200 40 Q150 70 100 40 Q50 70 0 40Z" className="fill-primary" />
-      <text x="200" y="28" textAnchor="middle" className="fill-card font-jp" fontSize="18">{art.sign}</text>
+      <SignLabel x={20} y={5} width={360} height={32} className="text-card font-jp text-[18px]">{art.sign}</SignLabel>
       {[30, 340].map((x) => (
         <g key={x}>
-          {city === "tokyo" ? <><rect x={x - 18} y="70" width="36" height="46" rx="14" className="fill-primary" /><text x={x} y="100" textAnchor="middle" className="font-jp fill-card" fontSize="14">市</text></> : <><rect x={x - 23} y="85" width="60" height="65" rx="4" className="fill-card stroke-border" /><text x={x + 7} y="111" textAnchor="middle" className="fill-secondary" fontSize="10">{art.menu.split(" · ")[0]}</text><text x={x + 7} y="132" textAnchor="middle" className="fill-primary" fontSize="10">{art.detail}</text></>}
+          {city === "tokyo" ? <><rect x={x - 18} y="70" width="36" height="46" rx="14" className="fill-primary" /><SignLabel x={x - 12} y={80} width={24} height={26} className="font-jp text-card text-[14px]">市</SignLabel></> : <>
+            <rect x={x === 30 ? 8 : 288} y="85" width="104" height="85" rx="4" className="fill-card stroke-border" />
+            <SignLabel x={x === 30 ? 16 : 296} y={96} width={88} height={32} className="text-secondary text-[12px]">{art.menu}</SignLabel>
+            <SignLabel x={x === 30 ? 16 : 296} y={133} width={88} height={27} className="text-primary text-[11px]">{art.detail}</SignLabel>
+          </>}
         </g>
       ))}
       <rect y="225" width="400" height="75" className="fill-card" />

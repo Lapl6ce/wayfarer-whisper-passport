@@ -39,3 +39,4 @@ use the editor.
 - Trip setup (city, trip length, days until departure, minutes/day) is a frontend-only gate in AppShell stored in localStorage (src/lib/trip.ts). Why: no /state field for it; contract must not change.
 - City-specific map, landmarks and preview scripts live in src/lib/cities.ts keyed by trip city; landmark lessons remain Tokyo-only. Why: one config per city keeps views generic.
 - Scene people and illustrated setting labels are keyed by city and stop in src/lib/city-scene-art.ts; pass the selected city into Character. Why: shared illustrations must not default to Japanese content outside Tokyo.
+- Render scene sign lettering with SignLabel's fixed SVG foreignObject areas and wrapped HTML text. Why: long local labels must stay inside their sign boards without clipping or compressed lettering.
