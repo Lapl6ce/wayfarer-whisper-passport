@@ -2,12 +2,25 @@ import { SCENE_INFO, SCENES, type SceneName } from "@/lib/cityquest";
 import { Stamp } from "./stamp";
 
 const PINS: Record<SceneName, { x: number; y: number }> = {
-  station: { x: 210, y: 300 },
-  restaurant: { x: 470, y: 180 },
-  market: { x: 720, y: 330 },
+  station: { x: 230, y: 250 },
+  restaurant: { x: 470, y: 300 },
+  market: { x: 680, y: 190 },
 };
 
+const DISTRICTS = [
+  { x: 140, y: 150, t: "Shinjuku 新宿" },
+  { x: 300, y: 390, t: "Shibuya 渋谷" },
+  { x: 560, y: 120, t: "Ueno 上野" },
+  { x: 640, y: 30, t: "Asakusa 浅草" },
+  { x: 600, y: 410, t: "Ginza 銀座" },
+];
+
+function Tree({ x, y }: { x: number; y: number }) {
+  return <circle cx={x} cy={y} r="7" className="fill-matcha stroke-foreground/30" />;
+}
+
 export function MapView({ stamps }: { stamps: string[] }) {
+  const streets = [...Array(14)].map((_, i) => i);
   return (
     <section className="paper tape p-4 sm:p-6">
       <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
@@ -15,38 +28,90 @@ export function MapView({ stamps }: { stamps: string[] }) {
           <p className="font-hand text-2xl text-secondary">Day 1 · Tokyo</p>
           <h1 className="font-display text-3xl font-bold sm:text-4xl">Where to next?</h1>
         </div>
-        <p className="text-right text-sm text-muted-foreground">
-          {stamps.length} / 3 stamps
-        </p>
+        <p className="text-right text-sm text-muted-foreground">{stamps.length} / 3 stamps</p>
       </div>
       <p className="mb-4 text-muted-foreground">Say which stop you want to visit. Any order works.</p>
-      <svg viewBox="0 0 900 460" className="h-auto w-full rounded-lg" role="img" aria-label="Map of Tokyo with three stops">
-        <rect width="900" height="460" className="fill-water" />
-        <path d="M0 60 Q180 20 340 70 T640 50 T900 90 V400 Q760 440 620 400 T320 420 T0 380Z" className="fill-land" />
-        <path d="M60 420 Q300 300 520 360 T900 300" className="fill-none stroke-water" strokeWidth="18" strokeLinecap="round" />
-        {[...Array(9)].map((_, i) => (
-          <rect key={i} x={90 + i * 85} y={110 + ((i * 53) % 160)} width="34" height="26" rx="4" className="fill-muted stroke-border" />
+      <svg viewBox="0 0 900 500" className="h-auto w-full rounded-lg border-4 border-foreground" role="img" aria-label="Illustrated map of Tokyo with three stops">
+        <defs>
+          <pattern id="waves" width="30" height="14" patternUnits="userSpaceOnUse">
+            <path d="M0 7 Q7.5 0 15 7 T30 7" className="fill-none stroke-card/60" strokeWidth="1.5" />
+          </pattern>
+        </defs>
+        {/* land + bay */}
+        <rect width="900" height="500" className="fill-land" />
+        <path d="M560 500 Q640 430 760 450 Q840 400 900 420 V500Z" className="fill-water" />
+        <path d="M560 500 Q640 430 760 450 Q840 400 900 420 V500Z" fill="url(#waves)" />
+        <text x="620" y="490" className="fill-secondary font-hand" fontSize="22">Tokyo Bay 東京湾</text>
+        {/* street grid */}
+        {streets.map((i) => (
+          <g key={i} className="stroke-card" strokeWidth="5">
+            <line x1={i * 70 - 40} y1="0" x2={i * 70 + 20} y2="500" />
+            <line x1="0" y1={i * 40 + 10} x2="900" y2={i * 40 - 20} />
+          </g>
         ))}
+        {/* blocks */}
+        {[...Array(28)].map((_, i) => (
+          <rect key={i} x={40 + ((i * 131) % 820)} y={30 + ((i * 89) % 380)} width={20 + (i % 3) * 10} height="16" rx="3" className="fill-muted stroke-border" />
+        ))}
+        {/* Sumida river */}
+        <path d="M760 0 Q720 120 780 220 T720 440 L740 460" className="fill-none stroke-water" strokeWidth="22" strokeLinecap="round" />
+        <text x="790" y="300" className="fill-secondary font-hand" fontSize="18" transform="rotate(70 790 300)">Sumida River</text>
+        {/* parks */}
+        <ellipse cx="330" cy="200" rx="60" ry="40" className="fill-matcha/50" />
+        <text x="330" y="205" textAnchor="middle" className="fill-foreground/70" fontSize="12">Yoyogi Park</text>
+        <ellipse cx="560" cy="80" rx="55" ry="32" className="fill-matcha/50" />
+        <rect x="430" y="210" width="90" height="60" rx="20" className="fill-matcha/50 stroke-water" strokeWidth="6" />
+        <text x="475" y="245" textAnchor="middle" className="fill-foreground/70" fontSize="11">Imperial Palace</text>
+        {[[300, 185], [350, 215], [545, 70], [575, 90], [450, 225], [500, 255]].map(([x, y]) => <Tree key={`${x}${y}`} x={x!} y={y!} />)}
+        {/* Yamanote loop */}
+        <ellipse cx="420" cy="260" rx="250" ry="170" className="fill-none stroke-matcha" strokeWidth="6" strokeDasharray="22 6" />
+        <text x="190" y="440" className="fill-matcha font-bold" fontSize="13">JR Yamanote Line</text>
+        {/* landmarks */}
+        <g transform="translate(400 420)">
+          <path d="M0 0 L12 -60 L24 0Z" className="fill-primary stroke-foreground" strokeWidth="2" />
+          <line x1="4" y1="-20" x2="20" y2="-20" className="stroke-card" strokeWidth="2" />
+          <text x="12" y="16" textAnchor="middle" fontSize="11" className="fill-foreground">Tokyo Tower</text>
+        </g>
+        <g transform="translate(860 230)">
+          <rect x="-4" y="0" width="8" height="70" className="fill-secondary" />
+          <circle cy="20" r="8" className="fill-secondary" />
+          <text y="88" textAnchor="middle" fontSize="11" className="fill-foreground">Skytree</text>
+        </g>
+        <g transform="translate(110 380)">
+          <path d="M-30 0 Q0 -60 30 0Z" className="fill-card stroke-foreground" strokeWidth="2" />
+          <path d="M-12 -24 L0 -40 L12 -24Z" className="fill-card" />
+          <text y="16" textAnchor="middle" fontSize="11" className="fill-foreground">Mt. Fuji view →</text>
+        </g>
+        {DISTRICTS.map((d) => (
+          <text key={d.t} x={d.x} y={d.y} textAnchor="middle" className="fill-foreground/60 font-display" fontSize="15" fontWeight="700" letterSpacing="2">
+            {d.t}
+          </text>
+        ))}
+        {/* route */}
         <path
-          d={`M${PINS.station.x} ${PINS.station.y} Q340 160 ${PINS.restaurant.x} ${PINS.restaurant.y} T${PINS.market.x} ${PINS.market.y}`}
-          className="fill-none stroke-secondary"
-          strokeWidth="3"
-          strokeDasharray="8 10"
+          d={`M${PINS.station.x} ${PINS.station.y} Q350 330 ${PINS.restaurant.x} ${PINS.restaurant.y} T${PINS.market.x} ${PINS.market.y}`}
+          className="fill-none stroke-primary"
+          strokeWidth="4"
+          strokeDasharray="2 12"
+          strokeLinecap="round"
         />
-        <text x="760" y="80" className="fill-secondary font-hand" fontSize="28">N ↑</text>
+        {/* compass */}
+        <g transform="translate(60 60)">
+          <circle r="30" className="fill-card stroke-foreground" strokeWidth="2" />
+          <path d="M0 -24 L7 0 L0 24 L-7 0Z" className="fill-primary" />
+          <text y="-34" textAnchor="middle" fontSize="12" fontWeight="700" className="fill-foreground">N</text>
+        </g>
         {SCENES.map((s) => {
           const p = PINS[s];
           const done = stamps.includes(s);
           return (
             <g key={s} transform={`translate(${p.x} ${p.y})`}>
-              <circle r="34" className={done ? "fill-matcha" : "fill-card stroke-primary"} strokeWidth="4" />
-              <text textAnchor="middle" dy="10" fontSize="30">{SCENE_INFO[s].emoji}</text>
-              <text textAnchor="middle" y="62" className="fill-foreground font-display" fontSize="20" fontWeight="700">
-                {SCENE_INFO[s].title}
-              </text>
-              <text textAnchor="middle" y="84" className="fill-muted-foreground" fontSize="14">
-                {done ? "Stamped ✓" : SCENE_INFO[s].place}
-              </text>
+              <path d="M0 0 C-30 -30 -30 -70 0 -70 C30 -70 30 -30 0 0Z" className={done ? "fill-matcha stroke-foreground" : "fill-primary stroke-foreground"} strokeWidth="3" transform="translate(0 0)" />
+              <circle cy="-46" r="18" className="fill-card" />
+              <text textAnchor="middle" y="-38" fontSize="22">{SCENE_INFO[s].emoji}</text>
+              <rect x="-70" y="8" width="140" height="42" rx="8" className="fill-card stroke-foreground" strokeWidth="2" />
+              <text textAnchor="middle" y="28" className="fill-foreground font-display" fontSize="16" fontWeight="700">{SCENE_INFO[s].title}</text>
+              <text textAnchor="middle" y="44" className="fill-muted-foreground" fontSize="11">{done ? "Stamped ✓" : SCENE_INFO[s].place}</text>
             </g>
           );
         })}

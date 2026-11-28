@@ -162,3 +162,12 @@ body {
 
 @keyframes bar { 0%,100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
 @utility animate-bar { animation: bar 0.8s ease-in-out infinite; transform-origin: bottom; }
+
+@keyframes talk { 0%,100% { transform: scaleY(0.3); } 50% { transform: scaleY(1.1); } }
+@utility animate-talk { animation: talk 0.25s ease-in-out infinite; }
+@keyframes sway { 0%,100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+@utility animate-sway { animation: sway 4s ease-in-out infinite; }
+@keyframes blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@utility animate-blink { animation: blink 4s infinite; }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 var(--primary); } 100% { box-shadow: 0 0 0 18px transparent; } }
+@utility animate-pulse-ring { animation: pulse-ring 1.2s ease-out infinite; }
