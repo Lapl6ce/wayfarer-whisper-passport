@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { LANDMARKS } from "@/lib/landmarks";
 import { LANDMARK_LESSONS } from "@/lib/landmark-lessons";
 import { LandmarkLessonView } from "@/components/cq/landmark-lesson";
+import { cityOf } from "@/lib/trip";
 
 export const Route = createFileRoute("/landmark/$id")({
   loader: ({ params }) => {
@@ -11,7 +12,9 @@ export const Route = createFileRoute("/landmark/$id")({
     return { name: landmark.name, id: landmark.id };
   },
   head: ({ loaderData }) => {
-    const title = loaderData ? `${loaderData.name} lesson — CityQuest Tokyo` : "Landmark lesson — CityQuest Tokyo";
+    const landmark = LANDMARKS.find((l) => l.id === loaderData?.id);
+    const cityName = landmark ? cityOf(landmark.city).name : "Travel Journal";
+    const title = loaderData ? `${loaderData.name} lesson — CityQuest ${cityName}` : "Landmark lesson — CityQuest";
     const description = loaderData ? `Practise a real conversation at ${loaderData.name}.` : "Practise a landmark conversation.";
     return {
       meta: [

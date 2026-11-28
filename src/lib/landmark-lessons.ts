@@ -1,8 +1,10 @@
 import type { Culture, Phrase } from "./cityquest";
 import type { LandmarkId } from "./landmarks";
+import type { Look } from "./city-scene-art";
+import { ADDITIONAL_LANDMARK_LESSONS } from "./additional-landmark-lessons";
 
 export interface LessonStep {
-  /** What the character says (Japanese). */
+  /** What the character says in the lesson's language. */
   npc: string;
   npcEn: string;
   /** Suggested answer the player can say. */
@@ -13,8 +15,9 @@ export interface LessonStep {
 
 export interface LandmarkLesson {
   id: LandmarkId;
+  lang: string;
   goal: string;
-  person: { name: string; role: string; hat: "cap" | "chef" | "band"; outfit: string };
+  person: Pick<Look, "name" | "role" | "hat" | "outfit">;
   sky: string;
   phrases: Phrase[];
   steps: LessonStep[];
@@ -24,8 +27,10 @@ export interface LandmarkLesson {
 
 // Draft lesson content written in the frontend; the content team should verify facts and prices.
 export const LANDMARK_LESSONS: Partial<Record<LandmarkId, LandmarkLesson>> = {
+  ...ADDITIONAL_LANDMARK_LESSONS,
   fuji: {
     id: "fuji",
+    lang: "ja-JP",
     goal: "Pay the climbing fee at the 5th Station gate and check in before your climb.",
     person: { name: "Kobayashi-san", role: "Trail gate staff", hat: "cap", outfit: "fill-matcha" },
     sky: "fill-water",
@@ -67,6 +72,7 @@ export const LANDMARK_LESSONS: Partial<Record<LandmarkId, LandmarkLesson>> = {
   },
   "tokyo-tower": {
     id: "tokyo-tower",
+    lang: "ja-JP",
     goal: "Buy an adult ticket for the observation deck.",
     person: { name: "Ito-san", role: "Ticket counter", hat: "band", outfit: "fill-primary" },
     sky: "fill-sakura",
@@ -100,6 +106,7 @@ export const LANDMARK_LESSONS: Partial<Record<LandmarkId, LandmarkLesson>> = {
   },
   sensoji: {
     id: "sensoji",
+    lang: "ja-JP",
     goal: "Ask a temple helper about drawing a fortune (omikuji).",
     person: { name: "Watanabe-san", role: "Temple helper", hat: "band", outfit: "fill-secondary" },
     sky: "fill-accent",
@@ -133,6 +140,7 @@ export const LANDMARK_LESSONS: Partial<Record<LandmarkId, LandmarkLesson>> = {
   },
   meiji: {
     id: "meiji",
+    lang: "ja-JP",
     goal: "Learn how to pray at the shrine and buy a charm (omamori).",
     person: { name: "Suzuki-san", role: "Shrine attendant", hat: "band", outfit: "fill-card" },
     sky: "fill-matcha",
