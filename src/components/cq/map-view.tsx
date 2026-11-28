@@ -46,7 +46,7 @@ export function MapView({ stamps }: { stamps: string[] }) {
   };
   const go = (s: SceneName) => {
     setFact(null);
-    markVisited(s);
+    markVisited(`${cityId}:${s}`);
     openScene(s);
   };
   const toastL = toast ? LANDMARKS.find((l) => l.id === toast.id) : undefined;
@@ -163,7 +163,7 @@ export function MapView({ stamps }: { stamps: string[] }) {
         {SCENES.map((s) => {
           const p = PINS[s];
           const done = stamps.includes(s);
-          const seen = done || visitedStops.includes(s);
+          const seen = done || visitedStops.includes(`${cityId}:${s}`);
           return (
             <g
               key={s}
