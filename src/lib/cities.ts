@@ -33,7 +33,7 @@ export const CITY_CONFIG: Record<CityId, CityConfig> = {
     parks: [
       { cx: 330, cy: 200, rx: 60, ry: 40, label: "Yoyogi Park" },
       { cx: 560, cy: 80, rx: 55, ry: 32, label: "Ueno Park" },
-      { cx: 475, cy: 240, rx: 45, ry: 30, label: "Imperial Palace" },
+      { cx: 590, cy: 250, rx: 45, ry: 28, label: "Imperial Palace" },
     ],
     rail: "JR Yamanote Line",
     districts: [
@@ -66,7 +66,7 @@ export const CITY_CONFIG: Record<CityId, CityConfig> = {
     ],
     rail: "Métro Ligne 1",
     districts: [
-      { x: 620, y: 40, t: "Montmartre" }, { x: 330, y: 150, t: "Champs-Élysées" }, { x: 760, y: 190, t: "Le Marais" },
+      { x: 620, y: 40, t: "Montmartre" }, { x: 410, y: 120, t: "Champs-Élysées" }, { x: 760, y: 190, t: "Le Marais" },
       { x: 640, y: 490, t: "Quartier Latin" }, { x: 150, y: 470, t: "Montparnasse" },
     ],
     scenes: {
@@ -137,7 +137,7 @@ export const CITY_CONFIG: Record<CityId, CityConfig> = {
       { id: "liberty", name: "Statue of Liberty", local: "Liberty Island", fact: "A gift from France in 1886.", x: 200, y: 490, art: "statue" },
       { id: "empire", name: "Empire State Building", local: "34th St", fact: "Its spire lights up in different colours.", x: 380, y: 290, art: "skyscraper" },
       { id: "times-square", name: "Times Square", local: "Broadway & 7th", fact: "Its New Year's ball drop began in 1907.", x: 340, y: 210, art: "crossing" },
-      { id: "brooklyn-bridge", name: "Brooklyn Bridge", local: "Lower Manhattan", fact: "Opened in 1883 — you can walk across it.", x: 760, y: 460, art: "bridge" },
+      { id: "brooklyn-bridge", name: "Brooklyn Bridge", local: "Lower Manhattan", fact: "Opened in 1883 — you can walk across it.", x: 690, y: 455, art: "bridge" },
       { id: "central-park", name: "Central Park", local: "Manhattan", fact: "Bigger than the country of Monaco.", x: 560, y: 120, art: "park" },
     ],
     mock: {
@@ -192,9 +192,9 @@ export const CITY_CONFIG: Record<CityId, CityConfig> = {
     landmarks: [
       { id: "grand-palace", name: "Grand Palace", local: "พระบรมมหาราชวัง", fact: "Home of Thai kings since 1782.", x: 330, y: 200, art: "palace" },
       { id: "wat-arun", name: "Wat Arun", local: "วัดอรุณ", fact: "The Temple of Dawn, decorated with porcelain.", x: 110, y: 330, art: "stupa" },
-      { id: "wat-pho", name: "Wat Pho", local: "วัดโพธิ์", fact: "Home of a 46 m reclining Buddha.", x: 380, y: 300, art: "temple" },
+      { id: "wat-pho", name: "Wat Pho", local: "วัดโพธิ์", fact: "Home of a 46 m reclining Buddha.", x: 440, y: 210, art: "temple" },
       { id: "mahanakhon", name: "King Power Mahanakhon", local: "มหานคร", fact: "A pixelated skyscraper with a glass skywalk.", x: 520, y: 460, art: "skyscraper" },
-      { id: "floating", name: "Floating Market", local: "ตลาดน้ำ", fact: "Vendors sell food straight from their boats.", x: 840, y: 440, art: "bridge" },
+      { id: "floating", name: "Floating Market", local: "ตลาดน้ำ", fact: "Vendors sell food straight from their boats.", x: 700, y: 455, art: "bridge" },
     ],
     mock: {
       station: {

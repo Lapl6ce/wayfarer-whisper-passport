@@ -32,7 +32,8 @@ export function MapView({ stamps }: { stamps: string[] }) {
   const cityId = useTrip()?.city ?? "tokyo";
   const cfg = CITY_CONFIG[cityId];
   const cityName = cityOf(cityId).name;
-  const LANDMARKS = landmarksFor(cityId);
+  // Keep icon + label fully inside the 900x500 map (label sits 14px below y, ~70px either side of x).
+  const LANDMARKS = landmarksFor(cityId).map((l) => ({ ...l, x: Math.min(830, Math.max(70, l.x)), y: Math.min(470, Math.max(60, l.y)) }));
   const [toast, setToast] = useState<{ id: LandmarkId; isNew: boolean } | null>(null);
   const [fact, setFact] = useState<Fact | null>(null);
   const grab = (id: LandmarkId) => {
