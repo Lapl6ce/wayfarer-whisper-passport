@@ -14,6 +14,12 @@ const PINS: Record<SceneName, { x: number; y: number }> = {
   market: { x: 680, y: 190 },
 };
 
+const PIN_FACTS: Record<SceneName, string> = {
+  station: "Shinjuku Station has more than 200 exits.",
+  restaurant: "Slurping your noodles is polite — it cools them down.",
+  market: "Ameyoko began as a market under the train tracks.",
+};
+
 const DISTRICTS = [
   { x: 140, y: 150, t: "Shinjuku 新宿" },
   { x: 300, y: 390, t: "Shibuya 渋谷" },
@@ -26,13 +32,19 @@ function Tree({ x, y }: { x: number; y: number }) {
   return <circle cx={x} cy={y} r="7" className="fill-matcha stroke-foreground/30" />;
 }
 
+type Fact = { x: number; y: number; title: string; text: string };
+
+const clampPct = (p: number) => Math.min(86, Math.max(14, p));
+
 export function MapView({ stamps }: { stamps: string[] }) {
   const { openScene } = useGame();
   const got = useCollected();
   const visitedStops = useVisitedStops();
   const navigate = useNavigate();
   const [toast, setToast] = useState<{ id: LandmarkId; isNew: boolean } | null>(null);
+  const [fact, setFact] = useState<Fact | null>(null);
   const grab = (id: LandmarkId) => {
+    setFact(null);
     if (LANDMARK_LESSONS[id]) {
       void navigate({ to: "/landmark/$id", params: { id } });
       return;
@@ -40,6 +52,7 @@ export function MapView({ stamps }: { stamps: string[] }) {
     setToast({ id, isNew: collect(id) });
   };
   const go = (s: SceneName) => {
+    setFact(null);
     markVisited(s);
     openScene(s);
   };
@@ -55,6 +68,7 @@ export function MapView({ stamps }: { stamps: string[] }) {
         <p className="text-right text-sm text-muted-foreground">{stamps.length} / 3 stamps</p>
       </div>
       <p className="mb-4 text-muted-foreground">Explore! Grey pins and landmarks are places you haven't visited yet. Click a pin to start a stop, or a landmark (💬 = conversation lesson).</p>
+      <div className="relative">
       <svg viewBox="0 0 900 500" className="h-auto w-full rounded-lg border-4 border-foreground" role="img" aria-label="Illustrated map of Tokyo with three stops">
         <defs>
           <pattern id="waves" width="30" height="14" patternUnits="userSpaceOnUse">
@@ -101,6 +115,10 @@ export function MapView({ stamps }: { stamps: string[] }) {
               tabIndex={0}
               aria-label={has ? `${l.name} (collected)` : `Collect ${l.name}`}
               className="group cursor-pointer outline-hidden"
+              onMouseEnter={() => setFact({ x: l.x, y: l.y - 46, title: l.name, text: l.fact })}
+              onMouseLeave={() => setFact(null)}
+              onFocus={() => setFact({ x: l.x, y: l.y - 46, title: l.name, text: l.fact })}
+              onBlur={() => setFact(null)}
               onClick={() => grab(l.id)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -152,6 +170,10 @@ export function MapView({ stamps }: { stamps: string[] }) {
               tabIndex={0}
               aria-label={`Go to ${SCENE_INFO[s].title}`}
               className="group cursor-pointer outline-hidden"
+              onMouseEnter={() => setFact({ x: p.x, y: p.y - 76, title: SCENE_INFO[s].title, text: PIN_FACTS[s] })}
+              onMouseLeave={() => setFact(null)}
+              onFocus={() => setFact({ x: p.x, y: p.y - 76, title: SCENE_INFO[s].title, text: PIN_FACTS[s] })}
+              onBlur={() => setFact(null)}
               onClick={() => go(s)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -173,6 +195,21 @@ export function MapView({ stamps }: { stamps: string[] }) {
           );
         })}
       </svg>
+        {fact && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute z-10 w-max max-w-[220px] rounded-xl border-2 border-foreground bg-card px-3 py-2 text-center shadow-[3px_3px_0_0_rgba(0,0,0,0.18)]"
+            style={{
+              left: `${clampPct((fact.x / 900) * 100)}%`,
+              top: `${(fact.y / 500) * 100}%`,
+              transform: "translate(-50%, calc(-100% - 10px))",
+            }}
+          >
+            <p className="font-display text-sm font-bold">{fact.title}</p>
+            <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{fact.text}</p>
+          </div>
+        )}
+      </div>
       {toastL && toast && (
         <div role="status" className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-xl bg-accent p-4 text-accent-foreground">
           <svg viewBox="0 0 60 60" className="animate-pop size-14" aria-hidden><LandmarkArt id={toastL.id} collected /></svg>
