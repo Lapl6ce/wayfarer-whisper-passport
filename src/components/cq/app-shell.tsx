@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { cityOf, loadTrip, saveTrip, type TripSetup } from "@/lib/trip";
+import { TripSetupView } from "./trip-setup";
 import { Button } from "@/components/ui/button";
 import { useGame } from "./game-provider";
 import { MockControls } from "./mock-controls";
@@ -17,13 +19,24 @@ function SpeakingBars() {
 export function AppShell({ children }: { children: ReactNode }) {
   const { audioOn, speaking, startGame, speechSupported, error, state, isMock } = useGame();
   const navCls = "rounded-full px-4 py-1.5 font-bold transition-colors hover:bg-muted";
+  const [trip, setTrip] = useState<TripSetup | null>(null);
+  const [ready, setReady] = useState(false);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => { setTrip(loadTrip()); setReady(true); }, []);
+  if (!ready) return <div className="min-h-screen" />;
+  if (!trip || editing)
+    return <div className="min-h-screen"><TripSetupView initial={trip} onDone={(t) => { saveTrip(t); setTrip(t); setEditing(false); }} /></div>;
+  const city = cityOf(trip.city);
   return (
     <div className="min-h-screen">
       <header className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:flex sm:justify-between">
         <Link to="/" className="min-w-0 font-display text-2xl font-black">
-          City<span className="text-primary">Quest</span> <span className="font-hand text-xl font-normal text-secondary">Tokyo</span>
+          City<span className="text-primary">Quest</span> <span className="font-hand text-xl font-normal text-secondary">{city.name}</span>
         </Link>
         <div className="flex items-center gap-2 sm:order-last">
+          <button type="button" onClick={() => setEditing(true)} className="rounded-full bg-card px-3 py-1.5 text-sm font-bold shadow-paper hover:bg-muted" title="Change trip">
+            {city.flag} {trip.tripDays}d · {trip.minutesPerDay} min/day
+          </button>
           {audioOn ? (
             <span className="flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-sm font-bold shadow-paper" aria-live="polite">
               {speaking ? <><SpeakingBars /> Speaking</> : "🔈 Voice on"}
