@@ -3,7 +3,9 @@ import { Stamp } from "./stamp";
 import { useGame } from "./game-provider";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { LANDMARKS, collect, useCollected, type LandmarkId } from "@/lib/landmarks";
+import { LANDMARKS, collect, markVisited, useCollected, useVisitedStops, type LandmarkId } from "@/lib/landmarks";
+import { LANDMARK_LESSONS } from "@/lib/landmark-lessons";
+import { useNavigate } from "@tanstack/react-router";
 import { LandmarkArt } from "./landmark-icon";
 
 const PINS: Record<SceneName, { x: number; y: number }> = {
@@ -27,8 +29,20 @@ function Tree({ x, y }: { x: number; y: number }) {
 export function MapView({ stamps }: { stamps: string[] }) {
   const { openScene } = useGame();
   const got = useCollected();
+  const visitedStops = useVisitedStops();
+  const navigate = useNavigate();
   const [toast, setToast] = useState<{ id: LandmarkId; isNew: boolean } | null>(null);
-  const grab = (id: LandmarkId) => setToast({ id, isNew: collect(id) });
+  const grab = (id: LandmarkId) => {
+    if (LANDMARK_LESSONS[id]) {
+      void navigate({ to: "/landmark/$id", params: { id } });
+      return;
+    }
+    setToast({ id, isNew: collect(id) });
+  };
+  const go = (s: SceneName) => {
+    markVisited(s);
+    openScene(s);
+  };
   const toastL = toast ? LANDMARKS.find((l) => l.id === toast.id) : undefined;
   const streets = [...Array(14)].map((_, i) => i);
   return (
@@ -40,7 +54,7 @@ export function MapView({ stamps }: { stamps: string[] }) {
         </div>
         <p className="text-right text-sm text-muted-foreground">{stamps.length} / 3 stamps</p>
       </div>
-      <p className="mb-4 text-muted-foreground">Click a pin (or say where you want to go) to start learning. Any order works.</p>
+      <p className="mb-4 text-muted-foreground">Explore! Grey pins and landmarks are places you haven't visited yet. Click a pin to start a stop, or a landmark (💬 = conversation lesson).</p>
       <svg viewBox="0 0 900 500" className="h-auto w-full rounded-lg border-4 border-foreground" role="img" aria-label="Illustrated map of Tokyo with three stops">
         <defs>
           <pattern id="waves" width="30" height="14" patternUnits="userSpaceOnUse">
@@ -96,11 +110,13 @@ export function MapView({ stamps }: { stamps: string[] }) {
               }}
             >
               <circle cx="22" cy="22" r="28" className="fill-accent opacity-0 transition-opacity group-hover:opacity-70 group-focus-visible:opacity-70" />
-              <svg width="44" height="44" viewBox="0 0 60 60" className="overflow-visible">
-                <LandmarkArt id={l.id} collected />
-              </svg>
+              <g className={`transition-all group-hover:scale-110 ${has ? "" : "opacity-70"}`} style={{ transformOrigin: "22px 44px" }}>
+                <svg width="44" height="44" viewBox="0 0 60 60" className="overflow-visible">
+                  <LandmarkArt id={l.id} collected={has} />
+                </svg>
+              </g>
               <text x="22" y="58" textAnchor="middle" fontSize="11" fontWeight="700" className="fill-foreground">
-                {has ? "★ " : ""}{l.name}
+                {has ? "★ " : ""}{l.name}{LANDMARK_LESSONS[l.id] ? " 💬" : ""}
               </text>
             </g>
           );
@@ -127,6 +143,7 @@ export function MapView({ stamps }: { stamps: string[] }) {
         {SCENES.map((s) => {
           const p = PINS[s];
           const done = stamps.includes(s);
+          const seen = done || visitedStops.includes(s);
           return (
             <g
               key={s}
@@ -135,16 +152,16 @@ export function MapView({ stamps }: { stamps: string[] }) {
               tabIndex={0}
               aria-label={`Go to ${SCENE_INFO[s].title}`}
               className="group cursor-pointer outline-hidden"
-              onClick={() => openScene(s)}
+              onClick={() => go(s)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  openScene(s);
+                  go(s);
                 }
               }}
             >
               <circle r="46" cy="-36" className="fill-accent opacity-0 transition-opacity group-hover:opacity-70 group-focus-visible:opacity-70" />
-              <g className="transition-transform duration-200 group-hover:-translate-y-2 group-hover:scale-110 group-focus-visible:scale-110">
+              <g className={`transition-all duration-200 group-hover:-translate-y-2 group-hover:scale-110 group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:scale-110 group-focus-visible:grayscale-0 ${seen ? "" : "opacity-60 grayscale"}`}>
               <path d="M0 0 C-30 -30 -30 -70 0 -70 C30 -70 30 -30 0 0Z" className={done ? "fill-matcha stroke-foreground" : "fill-primary stroke-foreground"} strokeWidth="3" transform="translate(0 0)" />
               <circle cy="-46" r="18" className="fill-card" />
               <text textAnchor="middle" y="-38" fontSize="22">{SCENE_INFO[s].emoji}</text>

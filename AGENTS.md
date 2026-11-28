@@ -35,3 +35,4 @@ use the editor.
 - Polling uses a setTimeout chain scheduled after each request settles (no overlap); state shared via GameProvider in __root. Why: spec.
 - Without VITE_API_URL, src/lib/mock-state.ts drives the UI with mock-only controls. Why: preview without backend.
 - Landmark collectibles are frontend-only, stored in browser localStorage (src/lib/landmarks.ts). Why: no backend field for them; shared /state contract must not change.
+- Landmark conversation lessons are scripted, frontend-only (src/lib/landmark-lessons.ts, route /landmark/$id); the mic only advances steps, no grading. Why: backend scenes are fixed to station/restaurant/market.

@@ -1,9 +1,12 @@
-import { LANDMARKS, useCollected } from "@/lib/landmarks";
+import { LANDMARKS, useCollected, useLessonsDone } from "@/lib/landmarks";
+import { LANDMARK_LESSONS } from "@/lib/landmark-lessons";
+import { Link } from "@tanstack/react-router";
 import { LandmarkArt } from "./landmark-icon";
 import { cn } from "@/lib/utils";
 
 export function CollectiblesView() {
   const got = useCollected();
+  const lessonsDone = useLessonsDone();
   return (
     <div className="space-y-6">
       <section className="paper tape p-6">
@@ -38,6 +41,11 @@ export function CollectiblesView() {
               <p className="mt-3 font-display text-lg font-bold">{has ? l.name : "???"}</p>
               <p className="font-jp text-sm text-muted-foreground">{has ? l.jp : "未発見"}</p>
               <p className="mt-2 text-xs text-muted-foreground">{has ? l.fact : "Not collected yet"}</p>
+              {LANDMARK_LESSONS[l.id] && (
+                <Link to="/landmark/$id" params={{ id: l.id }} className="mt-3 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">
+                  {lessonsDone.includes(l.id) ? "🎓 Lesson done · replay" : "💬 Conversation lesson"}
+                </Link>
+              )}
             </div>
           );
         })}

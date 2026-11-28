@@ -3,7 +3,9 @@ import { useGame } from "@/components/cq/game-provider";
 import { StatusPanel } from "@/components/cq/app-shell";
 import { MapView } from "@/components/cq/map-view";
 import { SceneView } from "@/components/cq/scene-view";
-import { SCENE_INFO } from "@/lib/cityquest";
+import { SCENE_INFO, isSceneName } from "@/lib/cityquest";
+import { markVisited } from "@/lib/landmarks";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,6 +23,10 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { state, loading, error, picked, openScene } = useGame();
+  const scene = state?.scene;
+  useEffect(() => {
+    if (scene && isSceneName(scene)) markVisited(scene);
+  }, [scene]);
   if (!state) return <StatusPanel loading={loading} error={error} />;
   const back = (
     <button onClick={() => openScene(null)} className="mb-3 font-bold text-secondary hover:underline">

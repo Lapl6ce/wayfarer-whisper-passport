@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CollectionRouteImport } from './routes/collection'
 import { Route as PassportRouteImport } from './routes/passport'
+import { Route as LandmarkIdRouteImport } from './routes/landmark.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const PassportRoute = PassportRouteImport.update({
   path: '/passport',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LandmarkIdRoute = LandmarkIdRouteImport.update({
+  id: '/landmark/$id',
+  path: '/landmark/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/collection': typeof CollectionRoute
   '/passport': typeof PassportRoute
+  '/landmark/$id': typeof LandmarkIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/collection': typeof CollectionRoute
   '/passport': typeof PassportRoute
+  '/landmark/$id': typeof LandmarkIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/collection': typeof CollectionRoute
   '/passport': typeof PassportRoute
+  '/landmark/$id': typeof LandmarkIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/collection' | '/passport'
+  fullPaths: '/' | '/collection' | '/passport' | '/landmark/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/collection' | '/passport'
-  id: '__root__' | '/' | '/collection' | '/passport'
+  to: '/' | '/collection' | '/passport' | '/landmark/$id'
+  id: '__root__' | '/' | '/collection' | '/passport' | '/landmark/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CollectionRoute: typeof CollectionRoute
   PassportRoute: typeof PassportRoute
+  LandmarkIdRoute: typeof LandmarkIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PassportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/landmark/$id': {
+      id: '/landmark/$id'
+      path: '/landmark/$id'
+      fullPath: '/landmark/$id'
+      preLoaderRoute: typeof LandmarkIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CollectionRoute: CollectionRoute,
   PassportRoute: PassportRoute,
+  LandmarkIdRoute: LandmarkIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

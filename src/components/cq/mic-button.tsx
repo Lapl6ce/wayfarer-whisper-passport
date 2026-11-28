@@ -12,7 +12,7 @@ interface Recognition {
   stop: () => void;
 }
 
-export function MicButton({ lang, onHeard }: { lang: string; onHeard: (text: string) => void }) {
+export function MicButton({ lang, onHeard, alwaysAdvance }: { lang: string; onHeard: (text: string) => void; alwaysAdvance?: boolean }) {
   const { isMock } = useGame();
   const [listening, setListening] = useState(false);
   const [live, setLive] = useState("");
@@ -34,7 +34,7 @@ export function MicButton({ lang, onHeard }: { lang: string; onHeard: (text: str
     const Ctor = (w["SpeechRecognition"] ?? w["webkitSpeechRecognition"]) as (new () => Recognition) | undefined;
     if (!Ctor) {
       // No browser recognition: in mock mode still let the demo continue.
-      if (isMock) onHeard("");
+      if (isMock || alwaysAdvance) onHeard("");
       return;
     }
     const rec = new Ctor();
@@ -71,7 +71,7 @@ export function MicButton({ lang, onHeard }: { lang: string; onHeard: (text: str
       >
         {listening ? "■" : "🎙️"}
       </button>
-      <span className="text-sm font-bold">{listening ? "Listening… tap to finish" : supported || isMock ? "Tap to talk" : "Mic not supported here"}</span>
+      <span className="text-sm font-bold">{listening ? "Listening… tap to finish" : supported || isMock || alwaysAdvance ? "Tap to talk" : "Mic not supported here"}</span>
       {listening && live && <span className="font-hand text-xl">“{live}”</span>}
     </div>
   );

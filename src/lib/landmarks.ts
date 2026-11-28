@@ -22,45 +22,50 @@ export const LANDMARKS: Landmark[] = [
   { id: "rainbow", name: "Rainbow Bridge", jp: "レインボーブリッジ", fact: "A suspension bridge across Tokyo Bay to Odaiba.", x: 600, y: 485 },
 ];
 
-// Collection lives in this browser only (frontend workstream has no storage).
-const KEY = "cityquest.collected";
-const listeners = new Set<() => void>();
-let cache: LandmarkId[] | null = null;
-const EMPTY: LandmarkId[] = [];
-
-function read(): LandmarkId[] {
-  if (cache) return cache;
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "[]") as unknown;
-    cache = Array.isArray(raw) ? (raw.filter((x) => LANDMARKS.some((l) => l.id === x)) as LandmarkId[]) : [];
-  } catch {
-    cache = [];
-  }
-  return cache;
+// Stored in this browser only (frontend workstream has no storage).
+function makeSetStore<T extends string>(key: string, valid: (x: unknown) => x is T) {
+  const listeners = new Set<() => void>();
+  let cache: T[] | null = null;
+  const EMPTY: T[] = [];
+  const read = (): T[] => {
+    if (cache) return cache;
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) ?? "[]") as unknown;
+      cache = Array.isArray(raw) ? raw.filter(valid) : [];
+    } catch {
+      cache = [];
+    }
+    return cache;
+  };
+  const add = (id: T): boolean => {
+    const cur = read();
+    if (cur.includes(id)) return false;
+    cache = [...cur, id];
+    localStorage.setItem(key, JSON.stringify(cache));
+    listeners.forEach((l) => l());
+    return true;
+  };
+  const use = (): T[] =>
+    useSyncExternalStore(
+      (cb) => {
+        listeners.add(cb);
+        return () => listeners.delete(cb);
+      },
+      read,
+      () => EMPTY,
+    );
+  return { add, use };
 }
 
-export function collect(id: LandmarkId): boolean {
-  const cur = read();
-  if (cur.includes(id)) return false;
-  cache = [...cur, id];
-  localStorage.setItem(KEY, JSON.stringify(cache));
-  listeners.forEach((l) => l());
-  return true;
-}
+const collection = makeSetStore<LandmarkId>("cityquest.collected", (x): x is LandmarkId => LANDMARKS.some((l) => l.id === x));
+export const collect = collection.add;
+export const useCollected = collection.use;
 
-export function resetCollection() {
-  cache = [];
-  localStorage.removeItem(KEY);
-  listeners.forEach((l) => l());
-}
+const visited = makeSetStore<string>("cityquest.visitedStops", (x): x is string => typeof x === "string");
+/** Map stops the player has opened at least once; unvisited pins render greyed out. */
+export const markVisited = visited.add;
+export const useVisitedStops = visited.use;
 
-export function useCollected(): LandmarkId[] {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    read,
-    () => EMPTY,
-  );
-}
+const lessons = makeSetStore<LandmarkId>("cityquest.lessonsDone", (x): x is LandmarkId => LANDMARKS.some((l) => l.id === x));
+export const markLessonDone = lessons.add;
+export const useLessonsDone = lessons.use;

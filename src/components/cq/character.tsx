@@ -1,6 +1,9 @@
+import type { ReactNode } from "react";
 import type { SceneName } from "@/lib/cityquest";
 
-const LOOK: Record<SceneName, { name: string; role: string; hat: "cap" | "chef" | "band"; outfit: string; bg: string }> = {
+export interface Look { name: string; role: string; hat: "cap" | "chef" | "band"; outfit: string; bg: string }
+
+const LOOK: Record<SceneName, Look> = {
   station: { name: "Tanaka-san", role: "Station staff", hat: "cap", outfit: "fill-secondary", bg: "fill-water" },
   restaurant: { name: "Yamada-san", role: "Ramen chef", hat: "chef", outfit: "fill-card", bg: "fill-accent" },
   market: { name: "Sato-san", role: "Market vendor", hat: "band", outfit: "fill-primary", bg: "fill-sakura" },
@@ -58,11 +61,11 @@ function Backdrop({ scene }: { scene: SceneName }) {
   );
 }
 
-export function Character({ scene, speaking }: { scene: SceneName; speaking: boolean }) {
-  const l = LOOK[scene];
+export function Character({ scene, speaking, look, backdrop }: { scene?: SceneName; speaking: boolean; look?: Look; backdrop?: ReactNode }) {
+  const l = look ?? LOOK[scene ?? "station"];
   return (
     <svg viewBox="0 0 400 300" className="block h-auto w-full" role="img" aria-label={`${l.name}, ${l.role}`}>
-      <Backdrop scene={scene} />
+      {backdrop ?? <Backdrop scene={scene ?? "station"} />}
       <g className="animate-sway" style={{ transformOrigin: "200px 300px" }}>
         {/* body */}
         <path d="M110 300 Q120 205 200 200 Q280 205 290 300Z" className={`${l.outfit} stroke-foreground`} strokeWidth="3" />
