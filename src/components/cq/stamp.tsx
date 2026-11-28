@@ -1,11 +1,13 @@
+import { useCity } from "./game-provider";
 import { SCENE_INFO, isSceneName } from "@/lib/cityquest";
 import { cn } from "@/lib/utils";
 import { CITY_CONFIG } from "@/lib/cities";
-import { cityOf, useTrip } from "@/lib/trip";
+import { cityOf, isCityId } from "@/lib/trip";
 
-export function Stamp({ scene, className, animate }: { scene: string; className?: string; animate?: boolean }) {
+export function Stamp({ scene, city, className, animate }: { scene: string; city?: string; className?: string; animate?: boolean }) {
   const info = isSceneName(scene) ? SCENE_INFO[scene] : null;
-  const cityId = useTrip()?.city ?? "tokyo";
+  const shown = useCity();
+  const cityId = city && isCityId(city) ? city : shown;
   const word = isSceneName(scene) ? CITY_CONFIG[cityId].scenes[scene].local : "◎";
   return (
     <div

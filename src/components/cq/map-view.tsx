@@ -1,6 +1,6 @@
 import { SCENE_INFO, SCENES, type SceneName } from "@/lib/cityquest";
 import { Stamp } from "./stamp";
-import { useGame } from "./game-provider";
+import { useGame , useCity } from "./game-provider";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { landmarksFor, collect, markVisited, useCollected, useVisitedStops, type LandmarkId } from "@/lib/landmarks";
@@ -8,7 +8,8 @@ import { LANDMARK_LESSONS } from "@/lib/landmark-lessons";
 import { useNavigate } from "@tanstack/react-router";
 import { LandmarkArt } from "./landmark-icon";
 import { CITY_CONFIG } from "@/lib/cities";
-import { cityOf, useTrip } from "@/lib/trip";
+import type { StampEntry } from "@/lib/cityquest";
+import { cityOf } from "@/lib/trip";
 
 const PINS: Record<SceneName, { x: number; y: number }> = {
   station: { x: 230, y: 250 },
@@ -24,12 +25,13 @@ type Fact = { x: number; y: number; title: string; text: string };
 
 const clampPct = (p: number) => Math.min(86, Math.max(14, p));
 
-export function MapView({ stamps }: { stamps: string[] }) {
+export function MapView({ stamps: allStamps }: { stamps: StampEntry[] }) {
   const { openScene } = useGame();
   const got = useCollected();
   const visitedStops = useVisitedStops();
   const navigate = useNavigate();
-  const cityId = useTrip()?.city ?? "tokyo";
+  const cityId = useCity();
+  const stamps = allStamps.filter((st) => st.city === cityId).map((st) => st.scene);
   const cfg = CITY_CONFIG[cityId];
   const cityName = cityOf(cityId).name;
   // Keep icon + label fully inside the 900x500 map (label sits 14px below y, ~70px either side of x).

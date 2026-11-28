@@ -1,12 +1,13 @@
+import { useCity } from "./game-provider";
 import { landmarksFor, useCollected, useLessonsDone } from "@/lib/landmarks";
 import { LANDMARK_LESSONS } from "@/lib/landmark-lessons";
 import { Link } from "@tanstack/react-router";
 import { LandmarkArt } from "./landmark-icon";
 import { cn } from "@/lib/utils";
-import { cityOf, useTrip } from "@/lib/trip";
+import { cityOf } from "@/lib/trip";
 
 export function CollectiblesView() {
-  const cityId = useTrip()?.city ?? "tokyo";
+  const cityId = useCity();
   const LANDMARKS = landmarksFor(cityId);
   const got = useCollected().filter((id) => LANDMARKS.some((l) => l.id === id));
   const lessonsDone = useLessonsDone();

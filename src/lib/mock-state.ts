@@ -86,6 +86,7 @@ export const MOCK_CONTENT: Record<SceneName, MockScene> = {
 export function initialMockState(): GameState {
   return {
     sessionId: "demo",
+    city: currentCity(),
     scene: "map",
     speechId: 0,
     reply: "",
@@ -120,7 +121,7 @@ export function mockReducer(s: GameState, a: MockAction): GameState {
       return { ...s, scene: "map", reply: "", translation: "", hint: "", lastUtterance: "", phrases: [], culture: null, trapAlert: null, completed: false };
     case "start": {
       const m = contentFor()[a.scene];
-      return { ...s, replyLang: CITY_CONFIG[currentCity()].lang, scene: a.scene, speechId: s.speechId + 1, reply: m.opening, translation: m.openingTranslation, speechRate: 1, hint: "", lastUtterance: "", phrases: m.phrases, culture: null, trapAlert: null, completed: false };
+      return { ...s, city: currentCity(), replyLang: CITY_CONFIG[currentCity()].lang, scene: a.scene, speechId: s.speechId + 1, reply: m.opening, translation: m.openingTranslation, speechRate: 1, hint: "", lastUtterance: "", phrases: m.phrases, culture: null, trapAlert: null, completed: false };
     }
     case "respond":
       if (!c) return s;
@@ -131,10 +132,11 @@ export function mockReducer(s: GameState, a: MockAction): GameState {
       return s.reply ? { ...s, speechId: s.speechId + 1, speechRate: a.slower ? 0.75 : 1 } : s;
     case "complete": {
       if (!c || s.completed) return s;
-      const stamps = s.stamps.includes(cur) ? s.stamps : [...s.stamps, cur];
-      const passport = s.passport.some((p) => p.scene === cur)
+      const city = currentCity();
+      const stamps = s.stamps.some((st) => st.city === city && st.scene === cur) ? s.stamps : [...s.stamps, { city, scene: cur }];
+      const passport = s.passport.some((p) => p.city === city && p.scene === cur)
         ? s.passport
-        : [...s.passport, { scene: cur, phrases: c.phrases, culture: c.culture, trapAlert: c.trapAlert }];
+        : [...s.passport, { city, scene: cur, phrases: c.phrases, culture: c.culture, trapAlert: c.trapAlert }];
       return { ...s, completed: true, culture: c.culture, trapAlert: c.trapAlert, stamps, passport };
     }
     case "reset":

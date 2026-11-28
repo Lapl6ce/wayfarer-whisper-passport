@@ -17,7 +17,12 @@ export interface TrapAlert {
   sourceUrl: string;
   sourceDate: string;
 }
+export interface StampEntry {
+  city: string;
+  scene: string;
+}
 export interface PassportItem {
+  city: string;
   scene: string;
   phrases: Phrase[];
   culture: Culture | null;
@@ -25,6 +30,7 @@ export interface PassportItem {
 }
 export interface GameState {
   sessionId: string;
+  city: string;
   scene: string;
   speechId: number;
   reply: string;
@@ -37,7 +43,7 @@ export interface GameState {
   culture: Culture | null;
   trapAlert: TrapAlert | null;
   completed: boolean;
-  stamps: string[];
+  stamps: StampEntry[];
   passport: PassportItem[];
 }
 
@@ -65,6 +71,7 @@ export function parseState(raw: unknown): GameState {
   const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
   return {
     sessionId: str(r["sessionId"]),
+    city: str(r["city"], "tokyo") || "tokyo",
     scene: str(r["scene"], "map"),
     speechId: typeof r["speechId"] === "number" ? r["speechId"] : 0,
     reply: str(r["reply"]),
@@ -77,7 +84,11 @@ export function parseState(raw: unknown): GameState {
     culture: (r["culture"] as Culture | null) ?? null,
     trapAlert: (r["trapAlert"] as TrapAlert | null) ?? null,
     completed: r["completed"] === true,
-    stamps: arr<string>(r["stamps"]),
-    passport: arr<PassportItem>(r["passport"]),
+    stamps: arr<unknown>(r["stamps"]).filter(
+      (x): x is StampEntry => !!x && typeof x === "object" && typeof (x as StampEntry).city === "string" && typeof (x as StampEntry).scene === "string",
+    ).map((x) => ({ city: x.city, scene: x.scene })),
+    passport: arr<unknown>(r["passport"])
+      .filter((x): x is PassportItem => !!x && typeof x === "object" && typeof (x as PassportItem).scene === "string")
+      .map((x) => ({ ...x, city: typeof x.city === "string" ? x.city : "tokyo", phrases: Array.isArray(x.phrases) ? x.phrases : [] })),
   };
 }

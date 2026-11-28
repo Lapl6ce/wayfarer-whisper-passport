@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { cityOf, setTrip, useTrip } from "@/lib/trip";
 import { TripSetupView } from "./trip-setup";
 import { Button } from "@/components/ui/button";
-import { useGame } from "./game-provider";
+import { useCity, useGame } from "./game-provider";
 import { MockControls } from "./mock-controls";
 
 function SpeakingBars() {
@@ -21,10 +21,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navCls = "rounded-full px-4 py-1.5 font-bold transition-colors hover:bg-muted";
   const trip = useTrip();
   const [editing, setEditing] = useState(false);
+  const cityId = useCity();
   if (trip === undefined) return <div className="min-h-screen" />;
   if (!trip || editing)
     return <div className="min-h-screen"><TripSetupView initial={trip} onDone={(t) => { if (t.city !== trip?.city) dispatchMock({ type: "reset" }); setTrip(t); setEditing(false); }} /></div>;
-  const city = cityOf(trip.city);
+  const city = cityOf(cityId);
+  const cityStamps = state ? state.stamps.filter((st) => st.city === cityId).length : 0;
   return (
     <div className="min-h-screen">
       <header className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:flex sm:justify-between">
@@ -50,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             Journal
           </Link>
           <Link to="/passport" className={navCls} activeProps={{ className: "bg-card shadow-paper" }}>
-            Passport {state && state.stamps.length > 0 && <span className="text-primary">· {state.stamps.length}</span>}
+            Passport {cityStamps > 0 && <span className="text-primary">· {cityStamps}</span>}
           </Link>
           <Link to="/collection" className={navCls} activeProps={{ className: "bg-card shadow-paper" }}>
             Collectibles

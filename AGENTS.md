@@ -36,6 +36,7 @@ use the editor.
 - Without VITE_API_URL, src/lib/mock-state.ts drives the UI with mock-only controls. Why: preview without backend.
 - Landmark collectibles are frontend-only, stored in browser localStorage (src/lib/landmarks.ts). Why: no backend field for them; shared /state contract must not change.
 - Landmark conversation lessons are scripted, frontend-only (src/lib/landmark-lessons.ts, route /landmark/$id); the mic only advances steps, no grading. Why: backend scenes are fixed to station/restaurant/market.
+- /state v2: city comes from state.city when connected (useCity in game-provider), trip city only in mock mode; stamps/passport are keyed by {city, scene}. Why: backend owns the active city.
 - Trip setup (city, trip length, days until departure, minutes/day) is a frontend-only gate in AppShell stored in localStorage (src/lib/trip.ts). Why: no /state field for it; contract must not change.
 - City-specific map, landmarks and preview scripts live in src/lib/cities.ts keyed by trip city; curated landmark lessons live in src/lib/landmark-lessons.ts and src/lib/additional-landmark-lessons.ts with an explicit language used by speech and microphone input. Why: shared views must use the correct local language without changing /state.
 - Scene people and illustrated setting labels are keyed by city and stop in src/lib/city-scene-art.ts; pass the selected city into Character. Why: shared illustrations must not default to Japanese content outside Tokyo.
